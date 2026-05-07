@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.carrental.presentation.controllers.MaintenanceController"
+      spacing="16" style="-fx-background-color: #f6f8fa;">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Mantenimiento de Vehículos"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #1f2328;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Añadir Registro" onAction="#onAddRecord" styleClass="button-primary">
+            <graphic><FontIcon iconLiteral="fas-plus" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Editar" onAction="#onEditRecord" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-edit" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Eliminar" onAction="#onDeleteRecord" styleClass="button-danger">
+            <graphic><FontIcon iconLiteral="fas-trash-alt" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Actualizar" onAction="#loadRecords" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-sync-alt" iconSize="12"/></graphic>
+        </Button>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="filter-bar">
+        <Label text="Filtrar por Vehículo:"/>
+        <ComboBox fx:id="cmbVehicleFilter" prefWidth="280"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="lblTotalCost" styleClass="count-label"/>
+    </HBox>
+
+    <TableView fx:id="tblMaintenance" VBox.vgrow="ALWAYS" styleClass="data-table">
+        <columns>
+            <TableColumn fx:id="colVehicle"     text="Vehículo"      prefWidth="160"/>
+            <TableColumn fx:id="colDate"        text="Fecha"         prefWidth="100"/>
+            <TableColumn fx:id="colType"        text="Tipo"          prefWidth="170"/>
+            <TableColumn fx:id="colDescription" text="Descripción"   prefWidth="220"/>
+            <TableColumn fx:id="colCost"        text="Coste"         prefWidth="90"/>
+            <TableColumn fx:id="colMileage"     text="Kilómetros"    prefWidth="110"/>
+            <TableColumn fx:id="colTechnician"  text="Técnico"       prefWidth="130"/>
+            <TableColumn fx:id="colCompleted"   text="Estado"        prefWidth="90"/>
+        </columns>
+    </TableView>
+</VBox>

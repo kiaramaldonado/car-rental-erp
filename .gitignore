@@ -1,0 +1,62 @@
+# ── Build output ──────────────────────────────
+**/target/
+**/build/
+**/out/
+*.class
+*.jar
+*.war
+
+# ── Maven ─────────────────────────────────────
+.mvn/
+mvnw
+mvnw.cmd
+dependency-reduced-pom.xml
+
+# ── IDEs ──────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+nbproject/
+nbactions.xml
+nb-configuration.xml
+
+# ── OS ────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ── Logs ──────────────────────────────────────
+*.log
+logs/
+hs_err_pid*.log
+replay_pid*.log
+
+# ── Secrets / local overrides ─────────────────
+.env.local
+.env.*.local
+application-local.properties
+application-secret.properties
+
+# ── Docker ────────────────────────────────────
+.docker/
+
+# ── Misc ──────────────────────────────────────
+*.swp
+*.swo
+*~
+*.bak
+*.orig

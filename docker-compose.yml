@@ -1,0 +1,77 @@
+name: car-rental-erp
+
+services:
+
+  # ── MySQL 8 ────────────────────────────────────────────────────────────────
+  db:
+    image: mysql:8.3
+    container_name: carfleet-db
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE:      ${DB_NAME}
+      MYSQL_USER:          ${DB_USER}
+      MYSQL_PASSWORD:      ${DB_PASSWORD}
+      LANG: C.UTF-8
+    ports:
+      - "${DB_PORT}:3306"           # host port 3307 → container 3306 (see .env)
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Init script runs only on first start (empty volume)
+      - ./infrastructure/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test:
+        - CMD
+        - mysqladmin
+        - ping
+        - -h
+        - localhost
+        - -u
+        - ${DB_USER}
+        - -p${DB_PASSWORD}
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # ── CarFleet ERP Desktop App ───────────────────────────────────────────────
+  app:
+    platform: linux/amd64        # match the JARs built in the Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile
+      platforms:
+        - linux/amd64
+    container_name: carfleet-app
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Spring Boot automatically reads SPRING_* env vars as property overrides
+      SPRING_DATASOURCE_URL: >-
+        jdbc:mysql://db:3306/${DB_NAME}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+      # Injected by run.sh for the current platform
+      DISPLAY: ${DISPLAY:-:0}
+
+    volumes:
+      # Linux: share the X11 Unix socket directly
+      # macOS: this directory may not exist — Docker silently skips missing host paths
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+    # Allow the container to reach the host X server on both macOS and Linux.
+    # "host-gateway" resolves to the host IP inside the container (works on
+    # Docker Desktop for Mac/Windows and on Linux with --add-host).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  mysql_data:
+    driver: local

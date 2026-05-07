@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.carrental.presentation.controllers.FleetController"
+      spacing="16" style="-fx-background-color: #f6f8fa;">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <!-- Page Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Gestión de Flota" style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #1f2328;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnAdd" text="Añadir Vehículo" onAction="#onAddVehicle" styleClass="button-primary">
+            <graphic><FontIcon iconLiteral="fas-plus" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button fx:id="btnEdit" text="Editar" onAction="#onEditVehicle" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-edit" iconSize="12"/></graphic>
+        </Button>
+        <Button fx:id="btnDelete" text="Eliminar" onAction="#onDeleteVehicle" styleClass="button-danger">
+            <graphic><FontIcon iconLiteral="fas-trash-alt" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Actualizar" onAction="#loadVehicles" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-sync-alt" iconSize="12"/></graphic>
+        </Button>
+    </HBox>
+
+    <!-- Filters -->
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="filter-bar">
+        <FontIcon iconLiteral="fas-search" iconSize="13" iconColor="#8c959f"/>
+        <TextField fx:id="txtSearch" promptText="Buscar por matrícula, marca, modelo, color…"
+                   prefWidth="280" styleClass="search-field"/>
+        <Label text="Estado:"/>
+        <ComboBox fx:id="cmbStatusFilter" prefWidth="160"/>
+        <Label text="Categoría:"/>
+        <ComboBox fx:id="cmbCategoryFilter" prefWidth="150"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="lblCount" styleClass="count-label"/>
+    </HBox>
+
+    <!-- Table -->
+    <TableView fx:id="tblVehicles" VBox.vgrow="ALWAYS" styleClass="data-table">
+        <columns>
+            <TableColumn fx:id="colImage"     text=""              prefWidth="70"/>
+            <TableColumn fx:id="colPlate"     text="Matrícula"      prefWidth="110"/>
+            <TableColumn fx:id="colMakeModel" text="Marca / Modelo" prefWidth="180"/>
+            <TableColumn fx:id="colYear"      text="Año"            prefWidth="60"/>
+            <TableColumn fx:id="colCategory"  text="Categoría"      prefWidth="110"/>
+            <TableColumn fx:id="colFuel"      text="Combustible"    prefWidth="120"/>
+            <TableColumn fx:id="colStatus"    text="Estado"         prefWidth="120"/>
+            <TableColumn fx:id="colRate"      text="Tarifa/día"     prefWidth="100"/>
+            <TableColumn fx:id="colMileage"   text="Kilómetros"     prefWidth="110"/>
+        </columns>
+    </TableView>
+</VBox>

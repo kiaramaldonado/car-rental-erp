@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.carrental.presentation.controllers.UsersController"
+      spacing="16" style="-fx-background-color: #f6f8fa;">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Gestión de Usuarios"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #1f2328;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Nuevo Usuario" onAction="#onAddUser" styleClass="button-primary">
+            <graphic><FontIcon iconLiteral="fas-user-plus" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Editar" onAction="#onEditUser" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-edit" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Cambiar Contraseña" onAction="#onChangePassword" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-key" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Activar/Desactivar" onAction="#onToggleActive" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-power-off" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Eliminar" onAction="#onDeleteUser" styleClass="button-danger">
+            <graphic><FontIcon iconLiteral="fas-trash-alt" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Actualizar" onAction="#loadUsers" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-sync-alt" iconSize="12"/></graphic>
+        </Button>
+    </HBox>
+
+    <TableView fx:id="tblUsers" VBox.vgrow="ALWAYS" styleClass="data-table">
+        <columns>
+            <TableColumn fx:id="colUsername"  text="Usuario"        prefWidth="140"/>
+            <TableColumn fx:id="colFullName"  text="Nombre Completo" prefWidth="200"/>
+            <TableColumn fx:id="colEmail"     text="Email"           prefWidth="200"/>
+            <TableColumn fx:id="colRole"      text="Rol"             prefWidth="160"/>
+            <TableColumn fx:id="colActive"    text="Estado"          prefWidth="100"/>
+            <TableColumn fx:id="colLastLogin" text="Último Acceso"   prefWidth="160"/>
+        </columns>
+    </TableView>
+</VBox>

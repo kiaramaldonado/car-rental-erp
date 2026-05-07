@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.carrental.presentation.controllers.LoginController"
+           styleClass="login-root">
+
+    <VBox alignment="CENTER" spacing="16" maxWidth="420" maxHeight="-Infinity"
+          styleClass="login-card">
+        <padding><Insets top="40" right="40" bottom="32" left="40"/></padding>
+
+        <!-- Logo -->
+        <FontIcon iconLiteral="fas-car-side" iconSize="48" iconColor="#0969da"/>
+
+        <Label text="CarFleet ERP" styleClass="login-title"/>
+        <Label text="Sistema de Gestión de Alquileres" styleClass="login-subtitle"/>
+
+        <Region prefHeight="8"/>
+
+        <!-- Username -->
+        <VBox spacing="6">
+            <Label text="Usuario" styleClass="login-field-label"/>
+            <HBox styleClass="login-input-wrap" alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-user" iconSize="14" iconColor="#8c959f"/>
+                <TextField fx:id="txtUsername" promptText="usuario"
+                           styleClass="login-input" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+
+        <!-- Password -->
+        <VBox spacing="6">
+            <Label text="Contraseña" styleClass="login-field-label"/>
+            <HBox styleClass="login-input-wrap" alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-lock" iconSize="14" iconColor="#8c959f"/>
+                <PasswordField fx:id="txtPassword" promptText="contraseña"
+                               styleClass="login-input" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+
+        <!-- Error message -->
+        <Label fx:id="lblError" styleClass="login-error" wrapText="true" visible="false" managed="false"/>
+
+        <!-- Submit -->
+        <Button fx:id="btnLogin" text="Iniciar Sesión" defaultButton="true"
+                onAction="#onLogin" styleClass="login-button" maxWidth="Infinity">
+            <graphic><FontIcon iconLiteral="fas-sign-in-alt" iconSize="14" iconColor="white"/></graphic>
+        </Button>
+
+        <Region prefHeight="6"/>
+
+        <Label text="© 2026 CarFleet ERP — Islas Canarias, España" styleClass="login-footer"/>
+    </VBox>
+</StackPane>

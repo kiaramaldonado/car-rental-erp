@@ -1,0 +1,27 @@
+# Build output
+**/target/
+**/*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Git
+.git/
+.gitignore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker itself
+docker-compose.yml
+Dockerfile
+.dockerignore
+run.sh
+
+# Logs
+*.log
+logs/

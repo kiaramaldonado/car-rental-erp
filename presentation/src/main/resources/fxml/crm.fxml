@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<HBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.carrental.presentation.controllers.CRMController"
+      spacing="16" style="-fx-background-color: #f6f8fa;">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <!-- Left: Customer List -->
+    <VBox spacing="16" prefWidth="650" minWidth="500">
+
+        <VBox spacing="10">
+            <Label text="Gestión de Clientes (CRM)"
+                   style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #1f2328;"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Clientes totales:"/>
+                <Label fx:id="lblTotalCustomers" style="-fx-font-weight: bold;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Añadir" onAction="#onAddCustomer" styleClass="button-primary">
+                    <graphic><FontIcon iconLiteral="fas-user-plus" iconSize="12" iconColor="white"/></graphic>
+                </Button>
+                <Button text="Editar" onAction="#onEditCustomer" styleClass="button-secondary">
+                    <graphic><FontIcon iconLiteral="fas-edit" iconSize="12"/></graphic>
+                </Button>
+                <Button text="Eliminar" onAction="#onDeleteCustomer" styleClass="button-danger">
+                    <graphic><FontIcon iconLiteral="fas-trash-alt" iconSize="12" iconColor="white"/></graphic>
+                </Button>
+                <Button text="Actualizar" onAction="#loadCustomers" styleClass="button-secondary">
+                    <graphic><FontIcon iconLiteral="fas-sync-alt" iconSize="12"/></graphic>
+                </Button>
+            </HBox>
+        </VBox>
+
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="filter-bar">
+            <FontIcon iconLiteral="fas-search" iconSize="13" iconColor="#8c959f"/>
+            <TextField fx:id="txtSearch" promptText="Buscar por nombre, email, teléfono, DNI…"
+                       prefWidth="320" styleClass="search-field"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblCount" styleClass="count-label"/>
+        </HBox>
+
+        <TableView fx:id="tblCustomers" VBox.vgrow="ALWAYS" styleClass="data-table">
+            <columns>
+                <TableColumn fx:id="colName"          text="Nombre Completo" prefWidth="160"/>
+                <TableColumn fx:id="colEmail"         text="Email"           prefWidth="170"/>
+                <TableColumn fx:id="colPhone"         text="Teléfono"        prefWidth="130"/>
+                <TableColumn fx:id="colLicense"       text="Carnet"          prefWidth="120"/>
+                <TableColumn fx:id="colLicenseExpiry" text="Caducidad"       prefWidth="100"/>
+                <TableColumn fx:id="colLoyalty"       text="Puntos"          prefWidth="80"/>
+                <TableColumn fx:id="colCity"          text="Ciudad"          prefWidth="100"/>
+                <TableColumn fx:id="colRentals"       text="Alquileres"      prefWidth="80"/>
+            </columns>
+        </TableView>
+    </VBox>
+
+    <!-- Right: Customer Detail -->
+    <VBox fx:id="pnlCustomerDetail" spacing="12" prefWidth="380" minWidth="340">
+
+        <VBox styleClass="card" spacing="10">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-id-card" iconSize="14" iconColor="#0969da"/>
+                <Label text="Perfil del Cliente" styleClass="card-title"/>
+            </HBox>
+
+            <GridPane hgap="8" vgap="6">
+                <Label text="Nombre:"   GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="detail-label"/>
+                <Label fx:id="lblDetailName"    GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="detail-value" wrapText="true"/>
+
+                <Label text="Email:"    GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="detail-label"/>
+                <Label fx:id="lblDetailEmail"   GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="detail-value" wrapText="true"/>
+
+                <Label text="Teléfono:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="detail-label"/>
+                <Label fx:id="lblDetailPhone"   GridPane.columnIndex="1" GridPane.rowIndex="2" styleClass="detail-value"/>
+
+                <Label text="Dirección:" GridPane.columnIndex="0" GridPane.rowIndex="3" styleClass="detail-label"/>
+                <Label fx:id="lblDetailAddress" GridPane.columnIndex="1" GridPane.rowIndex="3" styleClass="detail-value" wrapText="true"/>
+
+                <Label text="Carnet:"   GridPane.columnIndex="0" GridPane.rowIndex="4" styleClass="detail-label"/>
+                <Label fx:id="lblDetailLicense" GridPane.columnIndex="1" GridPane.rowIndex="4" styleClass="detail-value" wrapText="true"/>
+
+                <Label text="Puntos:"   GridPane.columnIndex="0" GridPane.rowIndex="5" styleClass="detail-label"/>
+                <Label fx:id="lblDetailLoyalty" GridPane.columnIndex="1" GridPane.rowIndex="5" styleClass="detail-value"/>
+
+                <Label text="Alta:"     GridPane.columnIndex="0" GridPane.rowIndex="6" styleClass="detail-label"/>
+                <Label fx:id="lblDetailMember"  GridPane.columnIndex="1" GridPane.rowIndex="6" styleClass="detail-value"/>
+            </GridPane>
+        </VBox>
+
+        <VBox styleClass="card" VBox.vgrow="ALWAYS" spacing="8">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-history" iconSize="14" iconColor="#0969da"/>
+                <Label text="Historial de Alquileres" styleClass="card-title"/>
+            </HBox>
+            <TableView fx:id="tblRentalHistory" VBox.vgrow="ALWAYS" styleClass="data-table">
+                <columns>
+                    <TableColumn fx:id="colHistoryNum"     text="#"        prefWidth="130"/>
+                    <TableColumn fx:id="colHistoryVehicle" text="Vehículo" prefWidth="130"/>
+                    <TableColumn fx:id="colHistoryStart"   text="Inicio"   prefWidth="90"/>
+                    <TableColumn fx:id="colHistoryEnd"     text="Fin"      prefWidth="90"/>
+                    <TableColumn fx:id="colHistoryStatus"  text="Estado"   prefWidth="90"/>
+                    <TableColumn fx:id="colHistoryAmount"  text="Importe"  prefWidth="90"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </VBox>
+</HBox>

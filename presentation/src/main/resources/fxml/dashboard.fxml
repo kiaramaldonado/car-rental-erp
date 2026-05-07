@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.carrental.presentation.controllers.DashboardController"
+            fitToWidth="true" fitToHeight="true"
+            style="-fx-background-color: transparent; -fx-background: transparent;">
+
+    <VBox spacing="20" style="-fx-background-color: #f6f8fa;">
+        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+        <!-- Stat Cards Row 1 -->
+        <HBox spacing="16">
+            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-car" iconSize="14" iconColor="#0969da"/>
+                    <Label text="VEHÍCULOS TOTALES" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblTotalVehicles" text="—" styleClass="stat-value"/>
+                <Label text="En la flota" styleClass="stat-sub"/>
+            </VBox>
+            <VBox styleClass="stat-card stat-card-green" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-check-circle" iconSize="14" iconColor="#1a7f37"/>
+                    <Label text="DISPONIBLES" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblAvailableVehicles" text="—" styleClass="stat-value"/>
+                <Label text="Listos para alquilar" styleClass="stat-sub"/>
+            </VBox>
+            <VBox styleClass="stat-card stat-card-blue" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-key" iconSize="14" iconColor="#0969da"/>
+                    <Label text="ALQUILERES ACTIVOS" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblActiveReservations" text="—" styleClass="stat-value"/>
+                <Label text="En curso" styleClass="stat-sub"/>
+            </VBox>
+            <VBox styleClass="stat-card stat-card-purple" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-euro-sign" iconSize="14" iconColor="#6f42c1"/>
+                    <Label text="INGRESOS DEL MES" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblMonthRevenue" text="—" styleClass="stat-value-sm"/>
+                <Label text="Facturas pagadas" styleClass="stat-sub"/>
+            </VBox>
+        </HBox>
+
+        <!-- Stat Cards Row 2 -->
+        <HBox spacing="16">
+            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-users" iconSize="14" iconColor="#0969da"/>
+                    <Label text="CLIENTES" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblTotalCustomers" text="—" styleClass="stat-value"/>
+                <Label text="Registrados" styleClass="stat-sub"/>
+            </VBox>
+            <VBox styleClass="stat-card stat-card-orange" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-exclamation-triangle" iconSize="14" iconColor="#9a6700"/>
+                    <Label text="FACTURAS VENCIDAS" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblOverdueInvoices" text="—" styleClass="stat-value"/>
+                <Label text="Pago pendiente" styleClass="stat-sub"/>
+            </VBox>
+            <VBox styleClass="stat-card stat-card-red" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-tools" iconSize="14" iconColor="#cf222e"/>
+                    <Label text="EN MANTENIMIENTO" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblInMaintenance" text="—" styleClass="stat-value"/>
+                <Label text="En el taller" styleClass="stat-sub"/>
+            </VBox>
+            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-calendar-day" iconSize="14" iconColor="#0969da"/>
+                    <Label text="SALIDAS DE HOY" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="lblTodayCheckouts" text="—" styleClass="stat-value"/>
+                <Label text="Programadas" styleClass="stat-sub"/>
+            </VBox>
+        </HBox>
+
+        <!-- Charts Row -->
+        <HBox spacing="16">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="340">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-chart-pie" iconSize="14" iconColor="#0969da"/>
+                    <Label text="Estado de la Flota" styleClass="card-title"/>
+                </HBox>
+                <PieChart fx:id="fleetPieChart" prefHeight="260" animated="true"/>
+            </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-chart-bar" iconSize="14" iconColor="#0969da"/>
+                    <Label text="Ingresos — Últimos 6 Meses" styleClass="card-title"/>
+                </HBox>
+                <BarChart fx:id="revenueBarChart" prefHeight="260" animated="true">
+                    <xAxis><CategoryAxis label="Mes"/></xAxis>
+                    <yAxis><NumberAxis label="Ingresos (€)"/></yAxis>
+                </BarChart>
+            </VBox>
+        </HBox>
+
+        <!-- Recent Reservations -->
+        <VBox styleClass="card">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <FontIcon iconLiteral="fas-history" iconSize="14" iconColor="#0969da"/>
+                <Label text="Reservas Recientes" styleClass="card-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Actualizar" onAction="#loadData" styleClass="button-sm">
+                    <graphic><FontIcon iconLiteral="fas-sync-alt" iconSize="11"/></graphic>
+                </Button>
+            </HBox>
+            <TableView fx:id="tblRecentReservations" prefHeight="220">
+                <columns>
+                    <TableColumn fx:id="colResNumber"   text="Reserva #"  prefWidth="150"/>
+                    <TableColumn fx:id="colResCustomer" text="Cliente"     prefWidth="160"/>
+                    <TableColumn fx:id="colResVehicle"  text="Vehículo"    prefWidth="160"/>
+                    <TableColumn fx:id="colResStart"    text="Inicio"      prefWidth="100"/>
+                    <TableColumn fx:id="colResEnd"      text="Fin"         prefWidth="100"/>
+                    <TableColumn fx:id="colResStatus"   text="Estado"      prefWidth="110"/>
+                    <TableColumn fx:id="colResAmount"   text="Importe"     prefWidth="110"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </VBox>
+</ScrollPane>

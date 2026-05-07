@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.carrental.presentation.controllers.ReservationsController"
+      spacing="16" style="-fx-background-color: #f6f8fa;">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <!-- Page Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Reservas y Bookings"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #1f2328;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Nueva Reserva" onAction="#onNewReservation" styleClass="button-primary">
+            <graphic><FontIcon iconLiteral="fas-plus" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Editar" onAction="#onEditReservation" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-edit" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Confirmar" onAction="#onConfirmReservation" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-check" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Activar" onAction="#onActivateReservation" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-play" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Completar" onAction="#onCompleteReservation" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-flag-checkered" iconSize="12"/></graphic>
+        </Button>
+        <Button text="Cancelar" onAction="#onCancelReservation" styleClass="button-danger">
+            <graphic><FontIcon iconLiteral="fas-times" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Actualizar" onAction="#loadReservations" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-sync-alt" iconSize="12"/></graphic>
+        </Button>
+    </HBox>
+
+    <!-- Filters -->
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="filter-bar">
+        <FontIcon iconLiteral="fas-search" iconSize="13" iconColor="#8c959f"/>
+        <TextField fx:id="txtSearch" promptText="Buscar por nº reserva, cliente, vehículo…"
+                   prefWidth="320" styleClass="search-field"/>
+        <Label text="Estado:"/>
+        <ComboBox fx:id="cmbStatusFilter" prefWidth="140"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="lblCount" styleClass="count-label"/>
+    </HBox>
+
+    <!-- Table -->
+    <TableView fx:id="tblReservations" VBox.vgrow="ALWAYS" styleClass="data-table">
+        <columns>
+            <TableColumn fx:id="colNumber"    text="Reserva #"    prefWidth="155"/>
+            <TableColumn fx:id="colCustomer"  text="Cliente"      prefWidth="160"/>
+            <TableColumn fx:id="colVehicle"   text="Vehículo"     prefWidth="160"/>
+            <TableColumn fx:id="colStartDate" text="Fecha Inicio" prefWidth="105"/>
+            <TableColumn fx:id="colEndDate"   text="Fecha Fin"    prefWidth="105"/>
+            <TableColumn fx:id="colDays"      text="Días"         prefWidth="60"/>
+            <TableColumn fx:id="colStatus"    text="Estado"       prefWidth="110"/>
+            <TableColumn fx:id="colAmount"    text="Importe"      prefWidth="110"/>
+        </columns>
+    </TableView>
+</VBox>

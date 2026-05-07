@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.carrental.presentation.controllers.BillingController"
+      spacing="16" style="-fx-background-color: #f6f8fa;">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <!-- Page Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Facturación"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #1f2328;"/>
+        <Label text="(IGIC 7%)" style="-fx-text-fill: #57606a; -fx-font-size: 12;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnGenerate" text="Generar Factura" onAction="#onGenerateInvoice" styleClass="button-primary">
+            <graphic><FontIcon iconLiteral="fas-plus" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button fx:id="btnSend" text="Enviar" onAction="#onSendInvoice" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-paper-plane" iconSize="12"/></graphic>
+        </Button>
+        <Button fx:id="btnMarkPaid" text="Marcar Pagada" onAction="#onMarkPaid" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-euro-sign" iconSize="12"/></graphic>
+        </Button>
+        <Button fx:id="btnCancel" text="Cancelar" onAction="#onCancelInvoice" styleClass="button-danger">
+            <graphic><FontIcon iconLiteral="fas-times" iconSize="12" iconColor="white"/></graphic>
+        </Button>
+        <Button text="Actualizar" onAction="#loadInvoices" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-sync-alt" iconSize="12"/></graphic>
+        </Button>
+    </HBox>
+
+    <!-- Summary Cards -->
+    <HBox spacing="16">
+        <VBox styleClass="stat-card stat-card-green" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-euro-sign" iconSize="14" iconColor="#1a7f37"/>
+                <Label text="INGRESOS TOTALES" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="lblTotalRevenue" text="—" styleClass="stat-value-sm"/>
+            <Label text="Facturas pagadas" styleClass="stat-sub"/>
+        </VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-check-double" iconSize="14" iconColor="#0969da"/>
+                <Label text="FACTURAS PAGADAS" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="lblPaidCount" text="—" styleClass="stat-value"/>
+            <Label text="Completadas" styleClass="stat-sub"/>
+        </VBox>
+        <VBox styleClass="stat-card stat-card-red" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-exclamation-circle" iconSize="14" iconColor="#cf222e"/>
+                <Label text="FACTURAS VENCIDAS" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="lblOverdueCount" text="—" styleClass="stat-value"/>
+            <Label text="Acción requerida" styleClass="stat-sub"/>
+        </VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fas-file-invoice" iconSize="14" iconColor="#0969da"/>
+                <Label text="TOTAL FACTURAS" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="lblCount" text="—" styleClass="stat-value"/>
+            <Label text="Histórico" styleClass="stat-sub"/>
+        </VBox>
+    </HBox>
+
+    <!-- Filters -->
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="filter-bar">
+        <FontIcon iconLiteral="fas-search" iconSize="13" iconColor="#8c959f"/>
+        <TextField fx:id="txtSearch" promptText="Buscar por nº factura, cliente…"
+                   prefWidth="280" styleClass="search-field"/>
+        <Label text="Estado:"/>
+        <ComboBox fx:id="cmbStatusFilter" prefWidth="130"/>
+        <Region HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <!-- Table -->
+    <TableView fx:id="tblInvoices" VBox.vgrow="ALWAYS" styleClass="data-table">
+        <columns>
+            <TableColumn fx:id="colInvoiceNum"    text="Factura #"    prefWidth="155"/>
+            <TableColumn fx:id="colCustomer"      text="Cliente"      prefWidth="150"/>
+            <TableColumn fx:id="colReservation"   text="Reserva"      prefWidth="150"/>
+            <TableColumn fx:id="colIssueDate"     text="F. Emisión"   prefWidth="100"/>
+            <TableColumn fx:id="colDueDate"       text="F. Venc."     prefWidth="100"/>
+            <TableColumn fx:id="colSubtotal"      text="Subtotal"     prefWidth="95"/>
+            <TableColumn fx:id="colTax"           text="IGIC"         prefWidth="80"/>
+            <TableColumn fx:id="colTotal"         text="Total"        prefWidth="95"/>
+            <TableColumn fx:id="colStatus"        text="Estado"       prefWidth="95"/>
+            <TableColumn fx:id="colPaymentMethod" text="M. Pago"      prefWidth="130"/>
+        </columns>
+    </TableView>
+</VBox>

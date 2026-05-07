@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<HBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.carrental.presentation.controllers.MainController"
+      style="-fx-background-color: #f6f8fa;">
+
+    <!-- Sidebar -->
+    <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="250" minWidth="250">
+
+        <!-- Logo Area -->
+        <HBox styleClass="sidebar-logo" alignment="CENTER_LEFT" spacing="10">
+            <FontIcon iconLiteral="fas-car-side" iconSize="24" iconColor="#58a6ff"/>
+            <VBox spacing="2">
+                <Label text="CarFleet ERP" styleClass="sidebar-logo-text"
+                       style="-fx-text-fill: #f0f6fc; -fx-font-size: 17px; -fx-font-weight: bold;"/>
+                <Label text="Sistema de Gestión" styleClass="sidebar-logo-sub"
+                       style="-fx-text-fill: #8b949e; -fx-font-size: 11px;"/>
+            </VBox>
+        </HBox>
+
+        <Separator/>
+
+        <Label text="NAVEGACIÓN" styleClass="sidebar-section-label"
+               style="-fx-text-fill: #adbac7; -fx-font-size: 11px; -fx-font-weight: bold;">
+            <VBox.margin><Insets top="14" left="18" bottom="6"/></VBox.margin>
+        </Label>
+
+        <Button fx:id="btnDashboard" text="  Panel Principal" styleClass="sidebar-btn"
+                onAction="#onDashboard" maxWidth="Infinity" alignment="CENTER_LEFT">
+            <graphic><FontIcon iconLiteral="fas-th-large" iconSize="16" iconColor="#cdd9e5" styleClass="sidebar-icon"/></graphic>
+        </Button>
+
+        <Button fx:id="btnFleet" text="  Gestión de Flota" styleClass="sidebar-btn"
+                onAction="#onFleet" maxWidth="Infinity" alignment="CENTER_LEFT">
+            <graphic><FontIcon iconLiteral="fas-car" iconSize="16" iconColor="#cdd9e5" styleClass="sidebar-icon"/></graphic>
+        </Button>
+
+        <Button fx:id="btnReservations" text="  Reservas" styleClass="sidebar-btn"
+                onAction="#onReservations" maxWidth="Infinity" alignment="CENTER_LEFT">
+            <graphic><FontIcon iconLiteral="fas-calendar-alt" iconSize="16" iconColor="#cdd9e5" styleClass="sidebar-icon"/></graphic>
+        </Button>
+
+        <Button fx:id="btnBilling" text="  Facturación" styleClass="sidebar-btn"
+                onAction="#onBilling" maxWidth="Infinity" alignment="CENTER_LEFT">
+            <graphic><FontIcon iconLiteral="fas-file-invoice-dollar" iconSize="16" iconColor="#cdd9e5" styleClass="sidebar-icon"/></graphic>
+        </Button>
+
+        <Button fx:id="btnCRM" text="  Clientes (CRM)" styleClass="sidebar-btn"
+                onAction="#onCRM" maxWidth="Infinity" alignment="CENTER_LEFT">
+            <graphic><FontIcon iconLiteral="fas-users" iconSize="16" iconColor="#cdd9e5" styleClass="sidebar-icon"/></graphic>
+        </Button>
+
+        <Button fx:id="btnMaintenance" text="  Mantenimiento" styleClass="sidebar-btn"
+                onAction="#onMaintenance" maxWidth="Infinity" alignment="CENTER_LEFT">
+            <graphic><FontIcon iconLiteral="fas-tools" iconSize="16" iconColor="#cdd9e5" styleClass="sidebar-icon"/></graphic>
+        </Button>
+
+        <Label text="ADMINISTRACIÓN" styleClass="sidebar-section-label"
+               style="-fx-text-fill: #adbac7; -fx-font-size: 11px; -fx-font-weight: bold;">
+            <VBox.margin><Insets top="20" left="18" bottom="6"/></VBox.margin>
+        </Label>
+
+        <Button fx:id="btnUsers" text="  Usuarios" styleClass="sidebar-btn"
+                onAction="#onUsers" maxWidth="Infinity" alignment="CENTER_LEFT">
+            <graphic><FontIcon iconLiteral="fas-user-shield" iconSize="16" iconColor="#cdd9e5" styleClass="sidebar-icon"/></graphic>
+        </Button>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <Separator/>
+
+        <!-- User info + logout -->
+        <VBox styleClass="sidebar-user" spacing="10">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <FontIcon iconLiteral="fas-user-circle" iconSize="28" iconColor="#8b949e"/>
+                <VBox spacing="1">
+                    <Label fx:id="lblUserName" text="—"
+                           style="-fx-font-weight: bold; -fx-text-fill: #e6edf3; -fx-font-size: 13px;"/>
+                    <Label fx:id="lblUserRole" text="—"
+                           style="-fx-font-size: 11px; -fx-text-fill: #8b949e;"/>
+                </VBox>
+            </HBox>
+            <Button fx:id="btnLogout" text="  Cerrar Sesión" onAction="#onLogout"
+                    maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="sidebar-btn-logout">
+                <graphic><FontIcon iconLiteral="fas-sign-out-alt" iconSize="14" iconColor="#f85149"/></graphic>
+            </Button>
+        </VBox>
+    </VBox>
+
+    <!-- Main Content -->
+    <VBox HBox.hgrow="ALWAYS">
+
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="lblCurrentModule" styleClass="topbar-title" text="Panel Principal"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <FontIcon iconLiteral="fas-map-marker-alt" iconSize="14" iconColor="#57606a"/>
+            <Label text="Islas Canarias, España" style="-fx-text-fill: #57606a; -fx-font-size: 12;"/>
+            <Separator orientation="VERTICAL"/>
+            <Label text="CarFleet ERP v1.0" style="-fx-text-fill: #57606a; -fx-font-size: 12;"/>
+        </HBox>
+
+        <StackPane fx:id="contentArea" VBox.vgrow="ALWAYS" style="-fx-background-color: #f6f8fa;">
+        </StackPane>
+    </VBox>
+</HBox>
