@@ -38,11 +38,30 @@ The script:
 ### Other commands
 
 ```bash
-./run.sh stop      # stop MySQL
-./run.sh logs      # tail MySQL logs
-./run.sh db-only   # only MySQL, useful when running the app from an IDE
-./run.sh build     # rebuild the jar without running
+./run.sh web                  # start the web server at http://localhost:8080
+./run.sh package-installer    # build a native installer (.dmg / .deb / app-image)
+./run.sh stop                 # stop MySQL
+./run.sh logs                 # tail MySQL logs
+./run.sh db-only              # only MySQL, useful when running the app from an IDE
+./run.sh build                # rebuild the desktop jar without running
 ```
+
+## Web client
+
+The same MySQL data is also served by a Spring Boot web app accessible from any device with a browser:
+
+```bash
+./run.sh web      # listens on http://localhost:8080
+```
+
+Routes:
+- `/public/` — public landing (front-office, no login)
+- `/public/catalogo` — searchable vehicle catalogue
+- `/public/privacidad` — LOPD privacy policy
+- `/login` — staff login
+- `/dashboard`, `/fleet`, `/reservations`, `/customers`, `/billing`, `/maintenance`, `/users` — back-office (role-gated)
+
+Mobile-friendly out of the box (Bootstrap 5 responsive).
 
 ## First-run credentials
 

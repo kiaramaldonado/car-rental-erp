@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title th:text="${title} ?: 'CarFleet ERP'">CarFleet ERP</title>
+
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- ─── Top navbar (back-office, only when authenticated) ────────────────── -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top"
+     sec:authorize="isAuthenticated()" th:fragment="navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" th:href="@{/dashboard}">
+            <i class="fa-solid fa-car-side text-info me-2"></i>CarFleet ERP
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#nav" aria-controls="nav" aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/dashboard}">
+                        <i class="fa-solid fa-table-columns me-1"></i> Panel
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','MANAGER','AGENT','MECHANIC')">
+                    <a class="nav-link" th:href="@{/fleet}">
+                        <i class="fa-solid fa-car me-1"></i> Flota
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','MANAGER','AGENT')">
+                    <a class="nav-link" th:href="@{/reservations}">
+                        <i class="fa-solid fa-calendar-days me-1"></i> Reservas
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','MANAGER','AGENT')">
+                    <a class="nav-link" th:href="@{/customers}">
+                        <i class="fa-solid fa-users me-1"></i> Clientes
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','MANAGER','AGENT')">
+                    <a class="nav-link" th:href="@{/billing}">
+                        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Facturación
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','MANAGER','MECHANIC')">
+                    <a class="nav-link" th:href="@{/maintenance}">
+                        <i class="fa-solid fa-screwdriver-wrench me-1"></i> Mantenimiento
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/users}">
+                        <i class="fa-solid fa-user-shield me-1"></i> Usuarios
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-user-circle me-1"></i>
+                        <span sec:authentication="name">user</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header">
+                            <span sec:authentication="principal.authorities">role</span>
+                        </h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="px-3">
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i> Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ─── Footer ───────────────────────────────────────────────────────────── -->
+<footer th:fragment="footer" class="text-center text-muted py-4 mt-5 small border-top">
+    <i class="fa-solid fa-location-dot me-1"></i> Islas Canarias, España &nbsp;·&nbsp;
+    CarFleet ERP v1.0 &nbsp;·&nbsp; IGIC 7%
+    &nbsp;·&nbsp;
+    <a th:href="@{/public/privacidad}" class="text-muted">Política de privacidad</a>
+</footer>
+
+<script th:href="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"
+        th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" th:fragment="scripts"></script>
+
+</body>
+</html>

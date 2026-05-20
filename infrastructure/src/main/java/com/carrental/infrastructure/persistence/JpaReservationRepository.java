@@ -52,6 +52,8 @@ public interface JpaReservationRepository extends JpaRepository<Reservation, Lon
 
     long countByStatus(ReservationStatus status);
 
+    long countByReservationNumberStartingWith(String prefix);
+
     @Query("""
             SELECT COUNT(r) > 0 FROM Reservation r
             WHERE r.vehicle.id = :vehicleId

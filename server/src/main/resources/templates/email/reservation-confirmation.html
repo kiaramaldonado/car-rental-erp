@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmación de reserva</title>
+</head>
+<body style="margin:0; padding:0; font-family: -apple-system, 'Segoe UI', Arial, sans-serif; background:#f6f8fa; color:#1f2328;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fa; padding:24px 0;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                   style="max-width:600px; background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.06);">
+
+                <!-- Header -->
+                <tr>
+                    <td style="background:#0969da; padding:32px 32px 24px 32px; color:#ffffff;" align="center">
+                        <div style="font-size:24px; font-weight:bold;">🚗 CarFleet</div>
+                        <div style="font-size:14px; opacity:0.85; margin-top:4px;">Sistema de Gestión de Alquileres</div>
+                    </td>
+                </tr>
+
+                <!-- Title -->
+                <tr>
+                    <td style="padding:32px 32px 0 32px;">
+                        <h2 style="margin:0 0 8px 0; font-size:22px;">¡Tu reserva está confirmada!</h2>
+                        <p style="margin:0 0 24px 0; color:#57606a; line-height:1.5;">
+                            Hola <strong th:text="${customer.firstName}">—</strong>, hemos recibido el pago
+                            y tu vehículo te estará esperando. Aquí tienes los detalles:
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- Reservation details box -->
+                <tr>
+                    <td style="padding:0 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                               style="background:#f6f8fa; border-radius:10px; padding:20px;">
+                            <tr>
+                                <td style="font-size:11px; color:#57606a; text-transform:uppercase; font-weight:bold; padding-bottom:4px;">
+                                    Número de reserva
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="font-size:20px; font-weight:bold; color:#0969da; padding-bottom:16px;"
+                                    th:text="${reservation.reservationNumber}">RES-XXXX</td>
+                            </tr>
+
+                            <tr><td style="border-top:1px solid #d0d7de; padding-top:14px;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                        <td style="font-size:13px; color:#57606a; padding-bottom:4px;">Vehículo</td>
+                                        <td style="font-size:13px; color:#57606a; padding-bottom:4px;" align="right">Categoría</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:15px; font-weight:bold;" th:text="${vehicle.fullName}">—</td>
+                                        <td style="font-size:13px;" align="right" th:text="${vehicle.category.displayName}">—</td>
+                                    </tr>
+                                </table>
+                            </td></tr>
+
+                            <tr><td style="border-top:1px solid #d0d7de; padding-top:14px; padding-bottom:14px;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                        <td style="font-size:13px; color:#57606a; padding-bottom:4px;">Recogida</td>
+                                        <td style="font-size:13px; color:#57606a; padding-bottom:4px;" align="right">Devolución</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:14px; font-weight:bold;" th:text="${startDateFmt}">—</td>
+                                        <td style="font-size:14px; font-weight:bold;" align="right" th:text="${endDateFmt}">—</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:12px; color:#57606a; padding-top:2px;" th:text="${reservation.pickupLocation}">—</td>
+                                        <td style="font-size:12px; color:#57606a; padding-top:2px;" align="right" th:text="${reservation.returnLocation}">—</td>
+                                    </tr>
+                                </table>
+                            </td></tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Invoice -->
+                <tr th:if="${invoice != null}">
+                    <td style="padding:24px 32px 0 32px;">
+                        <h3 style="margin:0 0 12px 0; font-size:16px;">Resumen del pago</h3>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td style="font-size:13px; color:#57606a; padding:4px 0;">Subtotal</td>
+                                <td style="font-size:13px;" align="right"
+                                    th:text="${#numbers.formatCurrency(invoice.subtotal)}">—</td>
+                            </tr>
+                            <tr>
+                                <td style="font-size:13px; color:#57606a; padding:4px 0;">IGIC (7%)</td>
+                                <td style="font-size:13px;" align="right"
+                                    th:text="${#numbers.formatCurrency(invoice.taxAmount)}">—</td>
+                            </tr>
+                            <tr>
+                                <td style="font-size:16px; font-weight:bold; padding:12px 0; border-top:1px solid #d0d7de;">
+                                    Total pagado
+                                </td>
+                                <td style="font-size:18px; font-weight:bold; color:#1a7f37; padding:12px 0; border-top:1px solid #d0d7de;"
+                                    align="right" th:text="${#numbers.formatCurrency(invoice.total)}">—</td>
+                            </tr>
+                        </table>
+                        <p style="font-size:12px; color:#57606a; margin:8px 0 0 0;">
+                            Factura: <strong th:text="${invoice.invoiceNumber}">—</strong> · Pagada con tarjeta
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- Instructions -->
+                <tr>
+                    <td style="padding:24px 32px;">
+                        <div style="background:#ddf4ff; border-left:4px solid #0969da; padding:14px 18px; border-radius:6px;">
+                            <strong style="font-size:13px;">📌 El día de la recogida</strong>
+                            <p style="margin:6px 0 0 0; font-size:13px; color:#1f2328; line-height:1.5;">
+                                Recuerda traer tu DNI/carnet de conducir y la tarjeta usada para el pago. Te
+                                esperaremos en el punto de recogida 15 min antes de la hora indicada.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td style="padding:0 32px 32px 32px; font-size:12px; color:#8c959f; line-height:1.6;">
+                        ¿Necesitas cancelar o modificar tu reserva? Escríbenos a
+                        <a href="mailto:reservas@carfleet.es" style="color:#0969da;">reservas@carfleet.es</a>
+                        o llama al <strong>+34 928 000 000</strong>.
+                        Cancelación gratuita hasta 48 h antes de la recogida.
+                    </td>
+                </tr>
+                <tr>
+                    <td style="background:#f6f8fa; padding:20px 32px; font-size:11px; color:#8c959f; text-align:center;">
+                        CarFleet ERP · Islas Canarias, España<br>
+                        Este email se ha enviado a <span th:text="${customer.email}">—</span> tras realizar una reserva en nuestro sitio.
+                        <br>
+                        <a th:href="@{|http://localhost:8080/public/privacidad|}" style="color:#8c959f;">Política de privacidad (RGPD/LOPDGDD)</a>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

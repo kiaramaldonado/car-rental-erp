@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Panel · CarFleet ERP</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Panel Principal</h2>
+        <span class="badge bg-light text-dark border">
+            <i class="fa-regular fa-clock me-1"></i>
+            <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}">—</span>
+        </span>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center text-primary mb-1">
+                        <i class="fa-solid fa-car me-2"></i>
+                        <small class="fw-bold text-uppercase">Vehículos totales</small>
+                    </div>
+                    <div class="display-6 fw-bold" th:text="${totalVehicles}">0</div>
+                    <small class="text-muted">En la flota</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-success-subtle">
+                <div class="card-body">
+                    <div class="d-flex align-items-center text-success mb-1">
+                        <i class="fa-solid fa-check-circle me-2"></i>
+                        <small class="fw-bold text-uppercase">Disponibles</small>
+                    </div>
+                    <div class="display-6 fw-bold" th:text="${availableVehicles}">0</div>
+                    <small class="text-muted">Listos para alquilar</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center text-info mb-1">
+                        <i class="fa-solid fa-key me-2"></i>
+                        <small class="fw-bold text-uppercase">Alquileres activos</small>
+                    </div>
+                    <div class="display-6 fw-bold" th:text="${activeReservations}">0</div>
+                    <small class="text-muted">En curso</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center text-purple mb-1" style="color: #6f42c1;">
+                        <i class="fa-solid fa-euro-sign me-2"></i>
+                        <small class="fw-bold text-uppercase">Ingresos del mes</small>
+                    </div>
+                    <div class="h3 fw-bold mb-0"
+                         th:text="${#numbers.formatCurrency(monthRevenue)}">0,00 €</div>
+                    <small class="text-muted">Facturas pagadas</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-bold">
+                        <i class="fa-solid fa-users me-1"></i> Clientes
+                    </small>
+                    <div class="h3 fw-bold mb-0" th:text="${totalCustomers}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4">
+            <div class="card border-0 shadow-sm h-100 bg-warning-subtle">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-bold">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Facturas vencidas
+                    </small>
+                    <div class="h3 fw-bold mb-0 text-warning" th:text="${overdueInvoices}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100 bg-danger-subtle">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-bold">
+                        <i class="fa-solid fa-screwdriver-wrench me-1"></i> En mantenimiento
+                    </small>
+                    <div class="h3 fw-bold mb-0 text-danger" th:text="${inMaintenance}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent reservations -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Reservas recientes</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Reserva #</th>
+                    <th>Cliente</th>
+                    <th>Vehículo</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Estado</th>
+                    <th class="text-end">Importe</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${recentReservations}">
+                    <td><strong th:text="${r.reservationNumber}">RES</strong></td>
+                    <td th:text="${r.customer != null ? r.customer.fullName : ''}">—</td>
+                    <td th:text="${r.vehicle != null ? r.vehicle.fullName : ''}">—</td>
+                    <td th:text="${#temporals.format(r.startDate, 'dd/MM/yyyy')}">—</td>
+                    <td th:text="${#temporals.format(r.endDate, 'dd/MM/yyyy')}">—</td>
+                    <td><span class="badge bg-secondary" th:text="${r.status.displayName}">—</span></td>
+                    <td class="text-end fw-bold"
+                        th:text="${#numbers.formatCurrency(r.totalAmount)}">—</td>
+                </tr>
+                <tr th:if="${recentReservations == null or #lists.isEmpty(recentReservations)}">
+                    <td colspan="7" class="text-center text-muted py-4">No hay reservas todavía.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

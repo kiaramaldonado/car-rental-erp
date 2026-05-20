@@ -253,6 +253,25 @@ public class CRMController implements Initializable {
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().setPrefWidth(480);
 
+        com.carrental.presentation.util.SaveButtonGuard.install(dialog, saveBtn, () -> {
+            java.util.List<String> errs = new java.util.ArrayList<>();
+            if (txtFirst.getText().trim().isEmpty())   errs.add("El nombre es obligatorio.");
+            if (txtLast.getText().trim().isEmpty())    errs.add("Los apellidos son obligatorios.");
+            String email = txtEmail.getText().trim();
+            if (email.isEmpty())                       errs.add("El email es obligatorio.");
+            else if (!email.matches("^[\\w.!#$%&'*+/=?^_`{|}~-]+@[\\w-]+(?:\\.[\\w-]+)+$"))
+                errs.add("El email no tiene un formato válido.");
+            if (txtPhone.getText().trim().isEmpty())   errs.add("El teléfono es obligatorio.");
+            if (txtLicense.getText().trim().isEmpty()) errs.add("El DNI/carnet es obligatorio.");
+            if (dpExpiry.getValue() == null)           errs.add("Falta la caducidad del carnet.");
+            else if (dpExpiry.getValue().isBefore(java.time.LocalDate.now()))
+                errs.add("El carnet ya está caducado.");
+            if (dpDOB.getValue() == null)              errs.add("Falta la fecha de nacimiento.");
+            else if (java.time.Period.between(dpDOB.getValue(), java.time.LocalDate.now()).getYears() < 18)
+                errs.add("El cliente debe ser mayor de edad.");
+            return errs;
+        });
+
         dialog.setResultConverter(btn -> {
             if (btn == saveBtn) {
                 Customer c = isNew ? new Customer() : customer;

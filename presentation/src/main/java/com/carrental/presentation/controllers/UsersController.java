@@ -187,6 +187,21 @@ public class UsersController implements Initializable {
         d.getDialogPane().setContent(g);
         d.getDialogPane().setPrefWidth(500);
 
+        com.carrental.presentation.util.SaveButtonGuard.install(d, save, () -> {
+            java.util.List<String> errs = new java.util.ArrayList<>();
+            if (isNew && txtUsername.getText().trim().length() < 3)
+                errs.add("El nombre de usuario debe tener al menos 3 caracteres.");
+            if (txtFullName.getText().trim().isEmpty())
+                errs.add("El nombre completo es obligatorio.");
+            if (!txtEmail.getText().trim().isEmpty()
+                    && !txtEmail.getText().matches("^[\\w.!#$%&'*+/=?^_`{|}~-]+@[\\w-]+(?:\\.[\\w-]+)+$"))
+                errs.add("El email no tiene un formato válido.");
+            if (cmbRole.getValue() == null) errs.add("Selecciona un rol.");
+            if (isNew && pwd.getText().length() < 6)
+                errs.add("La contraseña debe tener al menos 6 caracteres.");
+            return errs;
+        });
+
         d.setResultConverter(btn -> {
             if (btn != save) return null;
             try {

@@ -70,6 +70,10 @@ public class Vehicle {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    /** Where the vehicle is physically right now (updated when reservations complete). */
+    @Column(name = "current_location", length = 100)
+    private String currentLocation;
+
     @Column(columnDefinition = "TEXT")
     private String notes;
 

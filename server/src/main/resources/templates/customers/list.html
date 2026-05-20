@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Clientes · CarFleet ERP</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="fa-solid fa-users me-2 text-primary"></i>Clientes (CRM)</h2>
+
+    <form method="get" th:action="@{/customers}" class="row g-2 mb-4">
+        <div class="col-12 col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fa-solid fa-search text-muted"></i></span>
+                <input type="text" name="q" th:value="${q}" class="form-control"
+                       placeholder="Buscar por nombre, email, teléfono, DNI…">
+                <button class="btn btn-outline-primary" type="submit">Buscar</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Nombre completo</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th>DNI / Carnet</th>
+                    <th>Caducidad</th>
+                    <th>Ciudad</th>
+                    <th class="text-end">Puntos</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${customers}">
+                    <td><strong th:text="${c.fullName}">—</strong></td>
+                    <td>
+                        <a th:href="'mailto:' + ${c.email}" th:text="${c.email}" class="text-decoration-none">—</a>
+                    </td>
+                    <td th:text="${c.phone}">—</td>
+                    <td th:text="${c.driverLicense}">—</td>
+                    <td th:text="${c.licenseExpiry != null ? #temporals.format(c.licenseExpiry, 'dd/MM/yyyy') : '—'}"
+                        th:classappend="${c.licenseExpiry != null and !c.licenseValid} ? 'text-danger fw-bold' : ''">—</td>
+                    <td th:text="${c.city}">—</td>
+                    <td class="text-end fw-bold" th:text="${c.loyaltyPoints} + ' pts'">—</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(customers)}">
+                    <td colspan="7" class="text-center text-muted py-4">No se encontraron clientes.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

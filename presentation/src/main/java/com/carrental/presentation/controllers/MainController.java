@@ -39,7 +39,6 @@ public class MainController {
     @FXML private Label lblUserRole;
 
     private final UserSession session;
-    private final Map<String, Node> pageCache = new HashMap<>();
     private Button activeButton;
 
     public MainController(UserSession session) {
@@ -92,7 +91,7 @@ public class MainController {
     @FXML
     private void onLogout() {
         session.clear();
-        pageCache.clear();
+        pageCacheRefreshable.clear();
         try {
             FXMLLoader loader = new FXMLLoader(
                     Objects.requireNonNull(getClass().getResource("/fxml/login.fxml")));
@@ -111,6 +110,10 @@ public class MainController {
         }
     }
 
+    /** Cached page node + a refresh callback to re-pull data when the user revisits. */
+    private record CachedPage(Node node, Runnable refresh) {}
+    private final Map<String, CachedPage> pageCacheRefreshable = new HashMap<>();
+
     private void navigateTo(String page, Button button, String title) {
         if (activeButton != null) {
             activeButton.getStyleClass().remove("sidebar-btn-active");
@@ -120,15 +123,34 @@ public class MainController {
         lblCurrentModule.setText(title);
 
         try {
-            if (!pageCache.containsKey(page)) {
+            if (!pageCacheRefreshable.containsKey(page)) {
                 FXMLLoader loader = new FXMLLoader(
                         Objects.requireNonNull(getClass().getResource("/fxml/" + page + ".fxml")));
                 loader.setControllerFactory(MainApp.springContext::getBean);
-                pageCache.put(page, loader.load());
+                Node node = loader.load();
+                Runnable refresh = refreshCallbackFor(loader.getController());
+                pageCacheRefreshable.put(page, new CachedPage(node, refresh));
             }
-            contentArea.getChildren().setAll(pageCache.get(page));
+            CachedPage cached = pageCacheRefreshable.get(page);
+            contentArea.getChildren().setAll(cached.node());
+            if (cached.refresh() != null) {
+                // Pull fresh data from the DB every time the tab is shown
+                cached.refresh().run();
+            }
         } catch (IOException e) {
             throw new RuntimeException("Failed to load page: " + page, e);
         }
+    }
+
+    /** Returns a method-reference to each controller's data-reload method. */
+    private Runnable refreshCallbackFor(Object controller) {
+        if (controller instanceof DashboardController c)    return c::loadData;
+        if (controller instanceof FleetController c)        return c::loadVehicles;
+        if (controller instanceof ReservationsController c) return c::loadReservations;
+        if (controller instanceof BillingController c)      return c::loadInvoices;
+        if (controller instanceof CRMController c)          return c::loadCustomers;
+        if (controller instanceof MaintenanceController c)  return c::loadRecords;
+        if (controller instanceof UsersController c)        return c::loadUsers;
+        return null;
     }
 }

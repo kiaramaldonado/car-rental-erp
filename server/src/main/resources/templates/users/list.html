@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Usuarios · CarFleet ERP</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="fa-solid fa-user-shield me-2 text-primary"></i>Gestión de Usuarios</h2>
+
+    <div class="alert alert-info small">
+        <i class="fa-solid fa-info-circle me-1"></i>
+        La creación, edición y eliminación de usuarios se realiza desde la aplicación de escritorio (back-office). Aquí puedes consultar el listado.
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre completo</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Último acceso</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td><strong th:text="${u.username}">—</strong></td>
+                    <td th:text="${u.fullName}">—</td>
+                    <td th:text="${u.email} ?: '—'">—</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${u.role.name() == 'ADMIN'} ? 'bg-danger' : (
+                                              ${u.role.name() == 'MANAGER'} ? 'bg-primary' : (
+                                              ${u.role.name() == 'AGENT'} ? 'bg-info text-dark' : 'bg-secondary'))"
+                              th:text="${u.role.displayName}">—</span>
+                    </td>
+                    <td>
+                        <span th:if="${u.active}" class="text-success fw-bold">
+                            <i class="fa-solid fa-circle-check me-1"></i>Activo
+                        </span>
+                        <span th:unless="${u.active}" class="text-danger fw-bold">
+                            <i class="fa-solid fa-circle-xmark me-1"></i>Deshabilitado
+                        </span>
+                    </td>
+                    <td th:text="${u.lastLoginAt != null ? #temporals.format(u.lastLoginAt, 'dd/MM/yyyy HH:mm') : '—'}">—</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -21,4 +21,7 @@ public interface ReservationRepository {
     void deleteById(Long id);
     long countByStatus(ReservationStatus status);
     boolean hasConflict(Long vehicleId, LocalDate startDate, LocalDate endDate, Long excludeReservationId);
+
+    /** Count of existing reservation_number values starting with the given prefix (e.g. "RES-202605-"). */
+    long countByReservationNumberStartingWith(String prefix);
 }

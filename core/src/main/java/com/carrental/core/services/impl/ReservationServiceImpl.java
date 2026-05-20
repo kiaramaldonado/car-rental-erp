@@ -13,15 +13,12 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final VehicleRepository vehicleRepository;
-
-    private static final AtomicLong reservationCounter = new AtomicLong(1000);
 
     @Override
     public Reservation createReservation(Reservation reservation) {
@@ -37,6 +34,38 @@ public class ReservationServiceImpl implements ReservationService {
         }
         reservation.setReservationNumber(generateReservationNumber());
         reservation.setDailyRate(reservation.getVehicle().getDailyRate());
+
+        // ── Location-based surcharges ──────────────────────────────────────
+        java.math.BigDecimal extras = reservation.getExtraCharges() != null
+                ? reservation.getExtraCharges() : java.math.BigDecimal.ZERO;
+        StringBuilder noteBuilder = new StringBuilder(
+                reservation.getNotes() == null ? "" : reservation.getNotes());
+
+        String vehicleLoc = reservation.getVehicle().getCurrentLocation();
+        if (vehicleLoc != null
+                && reservation.getPickupLocation() != null
+                && !reservation.getPickupLocation().isBlank()
+                && !vehicleLoc.equalsIgnoreCase(reservation.getPickupLocation())) {
+            extras = extras.add(com.carrental.core.domain.Locations.RELOCATION_FEE);
+            if (noteBuilder.length() > 0) noteBuilder.append(" · ");
+            noteBuilder.append("Traslado del vehículo desde ")
+                       .append(vehicleLoc).append(" a ")
+                       .append(reservation.getPickupLocation())
+                       .append(" (+").append(com.carrental.core.domain.Locations.RELOCATION_FEE).append(" €)");
+        }
+        if (reservation.getReturnLocation() != null
+                && reservation.getPickupLocation() != null
+                && !reservation.getReturnLocation().isBlank()
+                && !reservation.getReturnLocation().equalsIgnoreCase(reservation.getPickupLocation())) {
+            extras = extras.add(com.carrental.core.domain.Locations.ONE_WAY_FEE);
+            if (noteBuilder.length() > 0) noteBuilder.append(" · ");
+            noteBuilder.append("Devolución one-way en ")
+                       .append(reservation.getReturnLocation())
+                       .append(" (+").append(com.carrental.core.domain.Locations.ONE_WAY_FEE).append(" €)");
+        }
+        reservation.setExtraCharges(extras);
+        if (noteBuilder.length() > 0) reservation.setNotes(noteBuilder.toString());
+
         reservation.setTotalAmount(reservation.calculateTotalAmount());
         reservation.setStatus(ReservationStatus.PENDING);
         return reservationRepository.save(reservation);
@@ -149,6 +178,10 @@ public class ReservationServiceImpl implements ReservationService {
         if (finalMileage > vehicle.getMileage()) {
             vehicle.setMileage(finalMileage);
         }
+        // The vehicle now lives at the customer's return location until the next rental.
+        if (reservation.getReturnLocation() != null && !reservation.getReturnLocation().isBlank()) {
+            vehicle.setCurrentLocation(reservation.getReturnLocation());
+        }
         vehicleRepository.save(vehicle);
         return reservationRepository.save(reservation);
     }
@@ -184,8 +217,14 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
+    /**
+     * Builds the next sequential number from the DB to avoid in-memory counter
+     * bugs (would reset to 0 on every restart). Format: RES-YYYYMM-NNNN.
+     */
     private String generateReservationNumber() {
         String date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
-        return "RES-" + date + "-" + String.format("%04d", reservationCounter.getAndIncrement());
+        String prefix = "RES-" + date + "-";
+        long next = reservationRepository.countByReservationNumberStartingWith(prefix) + 1;
+        return prefix + String.format("%04d", next);
     }
 }

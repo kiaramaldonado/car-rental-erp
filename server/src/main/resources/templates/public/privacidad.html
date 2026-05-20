@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Política de privacidad · CarFleet</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/public/}">
+            <i class="fa-solid fa-car-side me-2"></i>CarFleet
+        </a>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="mx-auto" style="max-width: 760px;">
+        <h1 class="fw-bold mb-4">Política de Privacidad</h1>
+        <p class="text-muted">Última actualización: 7 de mayo de 2026</p>
+
+        <h4 class="mt-4">1. Responsable del tratamiento</h4>
+        <p>CarFleet ERP S.L., con domicilio en Las Palmas de Gran Canaria. Email de contacto:
+            <a href="mailto:rgpd@carfleet.es">rgpd@carfleet.es</a>.</p>
+
+        <h4 class="mt-4">2. Finalidad del tratamiento</h4>
+        <p>Tratamos los datos de los clientes con la finalidad de gestionar contratos
+            de alquiler de vehículos: identificación del conductor, facturación,
+            seguimiento de incidencias y cumplimiento de obligaciones fiscales.</p>
+
+        <h4 class="mt-4">3. Base jurídica</h4>
+        <p>El tratamiento se basa en la ejecución del contrato de alquiler (art. 6.1.b
+            RGPD) y, para la facturación, en el cumplimiento de obligaciones legales
+            (art. 6.1.c RGPD).</p>
+
+        <h4 class="mt-4">4. Categorías de datos</h4>
+        <ul>
+            <li>Datos identificativos: nombre, apellidos, DNI/NIE, fecha de nacimiento.</li>
+            <li>Datos del permiso de conducir y su caducidad.</li>
+            <li>Datos de contacto: email, teléfono, dirección postal.</li>
+            <li>Datos del contrato: fechas, vehículo, importe.</li>
+        </ul>
+
+        <h4 class="mt-4">5. Plazo de conservación</h4>
+        <p>Los datos se conservarán durante la vigencia del contrato y posteriormente
+            durante los plazos legalmente exigidos (mínimo 6 años para datos fiscales
+            según el Código de Comercio).</p>
+
+        <h4 class="mt-4">6. Derechos del interesado</h4>
+        <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición,
+            limitación y portabilidad mediante un email a
+            <a href="mailto:rgpd@carfleet.es">rgpd@carfleet.es</a> adjuntando copia de
+            tu DNI. También tienes derecho a presentar una reclamación ante la
+            Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank">aepd.es</a>).</p>
+
+        <h4 class="mt-4">7. Seguridad</h4>
+        <p>Aplicamos medidas técnicas y organizativas conforme al RGPD y a la LOPDGDD:
+            cifrado de contraseñas mediante BCrypt, conexión TLS/HTTPS, control de
+            acceso por roles, auditoría de accesos y backups cifrados.</p>
+
+        <p class="mt-5"><a th:href="@{/public/}" class="btn btn-outline-primary">
+            <i class="fa-solid fa-arrow-left me-1"></i>Volver al inicio
+        </a></p>
+    </div>
+</div>
+
+</body>
+</html>

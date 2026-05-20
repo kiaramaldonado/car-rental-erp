@@ -11,6 +11,7 @@ import com.carrental.presentation.session.UserSession;
 import com.carrental.presentation.util.AlertHelper;
 import com.carrental.presentation.util.DialogGrid;
 import com.carrental.presentation.util.CurrencyFormatter;
+import com.carrental.presentation.util.FormValidator;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -49,6 +50,7 @@ public class FleetController implements Initializable {
     @FXML private TableColumn<Vehicle, String> colStatus;
     @FXML private TableColumn<Vehicle, String> colRate;
     @FXML private TableColumn<Vehicle, String> colMileage;
+    @FXML private TableColumn<Vehicle, String> colLocation;
     @FXML private Label lblCount;
     @FXML private Button btnAdd;
     @FXML private Button btnEdit;
@@ -147,6 +149,8 @@ public class FleetController implements Initializable {
                 CurrencyFormatter.format(d.getValue().getDailyRate())));
         colMileage.setCellValueFactory(d -> new SimpleStringProperty(
                 String.format("%,d km", d.getValue().getMileage())));
+        colLocation.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getCurrentLocation() != null ? d.getValue().getCurrentLocation() : "—"));
 
         colStatus.setCellFactory(col -> new TableCell<>() {
             @Override
@@ -302,7 +306,44 @@ public class FleetController implements Initializable {
         grid.add(new Label("Notas:"),         0, row); grid.add(txtNotes,        1, row);
 
         dialog.getDialogPane().setContent(grid);
-        dialog.getDialogPane().setPrefWidth(500);
+        dialog.getDialogPane().setPrefWidth(520);
+
+        // ── Intercept the Save button to validate before the dialog closes ──
+        Button saveButton = (Button) dialog.getDialogPane().lookupButton(saveBtn);
+        saveButton.addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
+            java.util.List<String> errs = new java.util.ArrayList<>();
+            if (txtMake.getText().trim().isEmpty())  errs.add("La marca es obligatoria.");
+            if (txtModel.getText().trim().isEmpty()) errs.add("El modelo es obligatorio.");
+            try {
+                int y = Integer.parseInt(txtYear.getText().trim());
+                if (y < 1980 || y > 2030) errs.add("El año debe estar entre 1980 y 2030.");
+            } catch (Exception e) { errs.add("El año debe ser un número."); }
+            if (txtPlate.getText().trim().length() < 4) errs.add("La matrícula debe tener al menos 4 caracteres.");
+            try {
+                int s = Integer.parseInt(txtSeats.getText().trim());
+                if (s < 1 || s > 50) errs.add("Las plazas deben estar entre 1 y 50.");
+            } catch (Exception e) { errs.add("Las plazas deben ser un número."); }
+            try {
+                java.math.BigDecimal r = new java.math.BigDecimal(txtRate.getText().trim().replace(",", "."));
+                if (r.signum() < 0 || r.compareTo(new java.math.BigDecimal("9999")) > 0)
+                    errs.add("La tarifa debe estar entre 0 y 9999 €.");
+            } catch (Exception e) { errs.add("La tarifa debe ser un número (ej. 45.00)."); }
+            try {
+                int m = Integer.parseInt(txtMileage.getText().trim());
+                if (m < 0) errs.add("El kilometraje no puede ser negativo.");
+            } catch (Exception e) { errs.add("El kilometraje debe ser un número."); }
+
+            if (cmbCategory.getValue() == null)     errs.add("Selecciona una categoría.");
+            if (cmbFuel.getValue() == null)         errs.add("Selecciona un combustible.");
+            if (cmbTransmission.getValue() == null) errs.add("Selecciona la transmisión.");
+            if (cmbStatus.getValue() == null)       errs.add("Selecciona el estado.");
+
+            if (!errs.isEmpty()) {
+                ev.consume();   // block dialog closing
+                AlertHelper.showError("Revisa el formulario",
+                        "• " + String.join("\n• ", errs));
+            }
+        });
 
         dialog.setResultConverter(btn -> {
             if (btn == saveBtn) {

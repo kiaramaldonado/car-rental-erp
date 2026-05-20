@@ -230,8 +230,24 @@ public class ReservationsController implements Initializable {
         ComboBox<Vehicle> cmbVehicle = new ComboBox<>(FXCollections.observableArrayList(vehicles));
         DatePicker dpStart = new DatePicker(isNew ? LocalDate.now() : reservation.getStartDate());
         DatePicker dpEnd   = new DatePicker(isNew ? LocalDate.now().plusDays(3) : reservation.getEndDate());
-        TextField txtPickup  = new TextField(reservation != null && reservation.getPickupLocation() != null ? reservation.getPickupLocation() : "");
-        TextField txtReturn  = new TextField(reservation != null && reservation.getReturnLocation() != null ? reservation.getReturnLocation() : "");
+        ComboBox<String> cmbPickup = new ComboBox<>(FXCollections.observableArrayList(
+                com.carrental.core.domain.Locations.AVAILABLE));
+        cmbPickup.setPromptText("Selecciona…");
+        cmbPickup.setMaxWidth(Double.MAX_VALUE);
+        if (reservation != null && reservation.getPickupLocation() != null)
+            cmbPickup.setValue(reservation.getPickupLocation());
+
+        ComboBox<String> cmbReturn = new ComboBox<>(FXCollections.observableArrayList(
+                com.carrental.core.domain.Locations.AVAILABLE));
+        cmbReturn.setPromptText("Selecciona…");
+        cmbReturn.setMaxWidth(Double.MAX_VALUE);
+        if (reservation != null && reservation.getReturnLocation() != null)
+            cmbReturn.setValue(reservation.getReturnLocation());
+
+        // Default return location = pickup location (most common case)
+        cmbPickup.valueProperty().addListener((obs, oldV, newV) -> {
+            if (cmbReturn.getValue() == null && newV != null) cmbReturn.setValue(newV);
+        });
         TextField txtDiscount = new TextField(reservation != null && reservation.getDiscountAmount() != null ? reservation.getDiscountAmount().toPlainString() : "0");
         TextField txtExtra   = new TextField(reservation != null && reservation.getExtraCharges() != null ? reservation.getExtraCharges().toPlainString() : "0");
         TextArea  txtNotes   = new TextArea(reservation != null && reservation.getNotes() != null ? reservation.getNotes() : "");
@@ -273,14 +289,36 @@ public class ReservationsController implements Initializable {
         grid.add(new Label("Vehículo:"),         0, row); grid.add(cmbVehicle,  1, row++);
         grid.add(new Label("Fecha Inicio:"),      0, row); grid.add(dpStart,     1, row++);
         grid.add(new Label("Fecha Fin:"),        0, row); grid.add(dpEnd,       1, row++);
-        grid.add(new Label("Lugar Recogida:"), 0, row); grid.add(txtPickup,   1, row++);
-        grid.add(new Label("Lugar Devolución:"), 0, row); grid.add(txtReturn,   1, row++);
+        grid.add(new Label("Lugar Recogida:"), 0, row); grid.add(cmbPickup,   1, row++);
+        grid.add(new Label("Lugar Devolución:"), 0, row); grid.add(cmbReturn,   1, row++);
         grid.add(new Label("Cargos extra (€):"),0, row); grid.add(txtExtra,   1, row++);
         grid.add(new Label("Descuento (€):"),    0, row); grid.add(txtDiscount, 1, row++);
         grid.add(new Label("Notas:"),           0, row); grid.add(txtNotes,    1, row);
 
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().setPrefWidth(520);
+
+        com.carrental.presentation.util.SaveButtonGuard.install(dialog, saveBtn, () -> {
+            java.util.List<String> errs = new java.util.ArrayList<>();
+            if (cmbCustomer.getValue() == null) errs.add("Selecciona un cliente.");
+            if (cmbVehicle.getValue() == null)  errs.add("Selecciona un vehículo.");
+            if (dpStart.getValue() == null)     errs.add("Falta la fecha de inicio.");
+            if (dpEnd.getValue() == null)       errs.add("Falta la fecha de fin.");
+            if (dpStart.getValue() != null && dpEnd.getValue() != null) {
+                if (!dpStart.getValue().isBefore(dpEnd.getValue()))
+                    errs.add("La fecha de fin debe ser posterior a la de inicio.");
+            }
+            // Numeric fields if user typed something
+            if (!txtExtra.getText().trim().isEmpty()) {
+                try { new BigDecimal(txtExtra.getText().trim().replace(",", ".")); }
+                catch (Exception e) { errs.add("Cargos extra: introduce un número válido."); }
+            }
+            if (!txtDiscount.getText().trim().isEmpty()) {
+                try { new BigDecimal(txtDiscount.getText().trim().replace(",", ".")); }
+                catch (Exception e) { errs.add("Descuento: introduce un número válido."); }
+            }
+            return errs;
+        });
 
         dialog.setResultConverter(btn -> {
             if (btn == saveBtn) {
@@ -289,8 +327,8 @@ public class ReservationsController implements Initializable {
                 r.setVehicle(cmbVehicle.getValue());
                 r.setStartDate(dpStart.getValue());
                 r.setEndDate(dpEnd.getValue());
-                r.setPickupLocation(txtPickup.getText().trim());
-                r.setReturnLocation(txtReturn.getText().trim());
+                r.setPickupLocation(cmbPickup.getValue());
+                r.setReturnLocation(cmbReturn.getValue());
                 try { r.setExtraCharges(new BigDecimal(txtExtra.getText().trim())); } catch (Exception e) { r.setExtraCharges(BigDecimal.ZERO); }
                 try { r.setDiscountAmount(new BigDecimal(txtDiscount.getText().trim())); } catch (Exception e) { r.setDiscountAmount(BigDecimal.ZERO); }
                 r.setNotes(txtNotes.getText().trim());

@@ -72,6 +72,15 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  # ── MailHog — fake SMTP server for local development ───────────────────────
+  mail:
+    image: mailhog/mailhog:v1.0.1
+    container_name: carfleet-mail
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI to inspect captured emails
+
 volumes:
   mysql_data:
     driver: local

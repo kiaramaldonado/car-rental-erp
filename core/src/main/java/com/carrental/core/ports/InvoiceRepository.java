@@ -21,4 +21,7 @@ public interface InvoiceRepository {
     void deleteById(Long id);
     BigDecimal sumTotalByStatusAndDateRange(InvoiceStatus status, LocalDate start, LocalDate end);
     long countByStatus(InvoiceStatus status);
+
+    /** Count of existing invoice_number values starting with the given prefix (e.g. "INV-202605-"). */
+    long countByInvoiceNumberStartingWith(String prefix);
 }

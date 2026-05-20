@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title th:text="'Reservar ' + ${vehicle.fullName} + ' · CarFleet'">Reservar · CarFleet</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/public/}">
+            <i class="fa-solid fa-car-side me-2"></i>CarFleet
+        </a>
+        <a th:href="@{/public/catalogo}" class="text-white text-decoration-none small">
+            <i class="fa-solid fa-arrow-left me-1"></i>Volver al catálogo
+        </a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">Completar reserva</h2>
+
+    <!-- Server-side error list, shown in red on top of the form -->
+    <div th:if="${errors != null and !#lists.isEmpty(errors)}" class="alert alert-danger">
+        <div class="d-flex align-items-start">
+            <i class="fa-solid fa-circle-exclamation me-2 mt-1"></i>
+            <div>
+                <strong>Revisa los siguientes errores:</strong>
+                <ul class="mb-0 mt-2">
+                    <li th:each="e : ${errors}" th:text="${e}">—</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div th:if="${error != null}" class="alert alert-danger">
+        <i class="fa-solid fa-circle-exclamation me-2"></i>
+        <span th:text="${error}">—</span>
+    </div>
+
+    <form th:action="@{/public/reservar/confirm}" method="post" class="needs-validation" novalidate>
+        <input type="hidden" name="vehicleId" th:value="${vehicle.id}"/>
+
+        <div class="row g-4">
+            <!-- LEFT: forms -->
+            <div class="col-lg-7">
+                <!-- Step 1: Pickup details -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0"><i class="fa-solid fa-calendar-days me-2 text-primary"></i>1. Recogida y devolución</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Fecha de recogida *</label>
+                                <input type="date" name="from" id="dateFrom" required
+                                       class="form-control"
+                                       th:value="${#temporals.format(from, 'yyyy-MM-dd')}"
+                                       th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                                <div class="invalid-feedback">Indica la fecha de recogida.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Fecha de devolución *</label>
+                                <input type="date" name="to" id="dateTo" required
+                                       class="form-control"
+                                       th:value="${#temporals.format(to, 'yyyy-MM-dd')}"
+                                       th:min="${#temporals.format(from, 'yyyy-MM-dd')}">
+                                <div class="invalid-feedback">Debe ser posterior a la fecha de recogida.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Lugar de recogida *</label>
+                                <select name="pickupLocation" id="pickupLocation" class="form-select" required>
+                                    <option value="">Selecciona…</option>
+                                    <option th:each="loc : ${locations}" th:value="${loc}" th:text="${loc}"></option>
+                                </select>
+                                <small class="text-muted d-block mt-1">
+                                    <i class="fa-solid fa-circle-info me-1"></i>
+                                    El vehículo está en: <strong th:text="${vehicle.currentLocation ?: 'ubicación no especificada'}">—</strong>.
+                                    Recogerlo en otro punto suma
+                                    <strong th:text="${#numbers.formatCurrency(relocationFee)}">—</strong> al total.
+                                </small>
+                                <div class="invalid-feedback">Selecciona el lugar de recogida.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Lugar de devolución *</label>
+                                <select name="returnLocation" id="returnLocation" class="form-select" required>
+                                    <option value="">Selecciona…</option>
+                                    <option th:each="loc : ${locations}" th:value="${loc}" th:text="${loc}"></option>
+                                </select>
+                                <small class="text-muted d-block mt-1">
+                                    <i class="fa-solid fa-circle-info me-1"></i>
+                                    Devolverlo en un lugar distinto al de recogida suma
+                                    <strong th:text="${#numbers.formatCurrency(oneWayFee)}">—</strong> (one-way).
+                                </small>
+                                <div class="invalid-feedback">Selecciona el lugar de devolución.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Personal data -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0"><i class="fa-solid fa-user me-2 text-primary"></i>2. Tus datos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Nombre *</label>
+                                <input name="firstName" class="form-control" required minlength="2" maxlength="50">
+                                <div class="invalid-feedback">Introduce tu nombre.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Apellidos *</label>
+                                <input name="lastName" class="form-control" required minlength="2" maxlength="50">
+                                <div class="invalid-feedback">Introduce tus apellidos.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Email *</label>
+                                <input type="email" name="email" class="form-control" required>
+                                <div class="invalid-feedback">Introduce un email válido.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Teléfono *</label>
+                                <input type="tel" name="phone" class="form-control"
+                                       pattern="[+\d\s().-]{7,25}" placeholder="+34 …" required>
+                                <div class="invalid-feedback">Introduce un teléfono válido.</div>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-bold">Dirección</label>
+                                <input name="address" class="form-control" maxlength="200">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Ciudad</label>
+                                <input name="city" class="form-control" maxlength="50">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Fecha de nacimiento *</label>
+                                <input type="date" name="dateOfBirth" class="form-control" required
+                                       th:max="${#temporals.format(#temporals.createNow().minusYears(18), 'yyyy-MM-dd')}"
+                                       th:min="${#temporals.format(#temporals.createNow().minusYears(100), 'yyyy-MM-dd')}">
+                                <div class="invalid-feedback">Debes ser mayor de edad.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">DNI / Carnet de conducir *</label>
+                                <input name="driverLicense" class="form-control" required minlength="5" maxlength="30">
+                                <div class="invalid-feedback">Introduce tu DNI o número de carnet.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Caducidad del carnet *</label>
+                                <input type="date" name="licenseExpiry" class="form-control" required
+                                       th:min="${#temporals.format(to, 'yyyy-MM-dd')}">
+                                <div class="invalid-feedback">Tu carnet debe estar vigente al menos hasta el fin del alquiler.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Payment -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white border-bottom d-flex align-items-center">
+                        <h5 class="mb-0 flex-grow-1">
+                            <i class="fa-solid fa-credit-card me-2 text-primary"></i>3. Pago
+                        </h5>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            <i class="fa-solid fa-lock me-1"></i> Conexión segura
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info small mb-3">
+                            <i class="fa-solid fa-info-circle me-1"></i>
+                            Modo demostración: ningún cargo real se realizará. Para una pasarela
+                            real (Redsys, Stripe), basta sustituir esta sección por su widget.
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Titular de la tarjeta *</label>
+                                <input name="cardHolder" class="form-control" required minlength="2" maxlength="80">
+                                <div class="invalid-feedback">Introduce el nombre del titular.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Número de tarjeta *</label>
+                                <input name="cardNumber" class="form-control"
+                                       inputmode="numeric" autocomplete="cc-number"
+                                       pattern="[\d\s]{13,23}"
+                                       placeholder="4111 1111 1111 1111" required>
+                                <div class="invalid-feedback">Introduce un número de tarjeta válido (13-19 dígitos).</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Caducidad (MM/AA) *</label>
+                                <input name="cardExpiry" class="form-control"
+                                       placeholder="12/27" pattern="\d{2}/\d{2}" required>
+                                <div class="invalid-feedback">Formato MM/AA (ej. 12/27).</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">CVC *</label>
+                                <input name="cardCvc" class="form-control"
+                                       inputmode="numeric" pattern="\d{3,4}"
+                                       placeholder="123" required>
+                                <div class="invalid-feedback">CVC de 3 o 4 dígitos.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consents -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="acceptTerms" id="terms" value="true" required>
+                            <label class="form-check-label small" for="terms">
+                                Acepto las condiciones generales del alquiler. *
+                            </label>
+                            <div class="invalid-feedback">Debes aceptar las condiciones.</div>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="acceptPrivacy" id="privacy" value="true" required>
+                            <label class="form-check-label small" for="privacy">
+                                He leído y acepto la
+                                <a th:href="@{/public/privacidad}" target="_blank">política de privacidad</a>
+                                (RGPD / LOPDGDD). *
+                            </label>
+                            <div class="invalid-feedback">Debes aceptar la política de privacidad.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: order summary -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm sticky-lg-top" style="top: 80px;">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0"><i class="fa-solid fa-receipt me-2 text-primary"></i>Resumen</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-3 mb-3">
+                            <img th:if="${vehicle.imageUrl != null and !#strings.isEmpty(vehicle.imageUrl)}"
+                                 th:src="${vehicle.imageUrl}"
+                                 class="rounded" style="width: 100px; height: 70px; object-fit: cover;">
+                            <div th:if="${vehicle.imageUrl == null or #strings.isEmpty(vehicle.imageUrl)}"
+                                 class="rounded bg-light d-flex align-items-center justify-content-center"
+                                 style="width: 100px; height: 70px;">
+                                <i class="fa-solid fa-car text-secondary fs-3"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold" th:text="${vehicle.fullName}">—</div>
+                                <small class="text-muted" th:text="${vehicle.category.displayName}">—</small><br>
+                                <small class="text-muted" th:text="${vehicle.licensePlate}">—</small>
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Tarifa diaria</span>
+                            <span th:text="${#numbers.formatCurrency(vehicle.dailyRate)}">—</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Días de alquiler</span>
+                            <span id="sumDays" th:text="${days}">—</span>
+                        </div>
+                        <div id="sumRelocationRow" class="d-flex justify-content-between small mb-1" style="display:none !important;">
+                            <span>Traslado al punto de recogida</span>
+                            <span id="sumRelocation">—</span>
+                        </div>
+                        <div id="sumOneWayRow" class="d-flex justify-content-between small mb-1" style="display:none !important;">
+                            <span>Cargo one-way</span>
+                            <span id="sumOneWay">—</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Subtotal</span>
+                            <span id="sumSubtotal" th:text="${#numbers.formatCurrency(subtotal)}">—</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>IGIC (7%)</span>
+                            <span id="sumTax" th:text="${#numbers.formatCurrency(tax)}">—</span>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="h5 fw-bold mb-0">Total</span>
+                            <span id="sumTotal" class="h4 fw-bold mb-0 text-primary"
+                                  th:text="${#numbers.formatCurrency(total)}">—</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                            <i class="fa-solid fa-lock me-2"></i>Pagar y reservar
+                        </button>
+
+                        <div class="text-center small text-muted mt-3">
+                            <i class="fa-solid fa-shield-halved me-1"></i>
+                            Cancelación gratuita hasta 48 h antes
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<!-- Bootstrap 5 client-side validation + live recalculation of the summary. -->
+<script th:inline="javascript">
+(function () {
+    'use strict';
+
+    // 1) Bootstrap validation: block submit when fields are invalid
+    document.querySelectorAll('.needs-validation').forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) firstInvalid.scrollIntoView({behavior: 'smooth', block: 'center'});
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // 2) Live recalculation of the summary when dates / locations change
+    const dailyRate     = /*[[${vehicle.dailyRate}]]*/ 0;
+    const vehicleLoc    = /*[[${vehicle.currentLocation}]]*/ '';
+    const relocationFee = /*[[${relocationFee}]]*/ 0;
+    const oneWayFee     = /*[[${oneWayFee}]]*/ 0;
+    const fmt = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
+
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo   = document.getElementById('dateTo');
+    const pickup   = document.getElementById('pickupLocation');
+    const ret      = document.getElementById('returnLocation');
+    const sumDays      = document.getElementById('sumDays');
+    const sumSub       = document.getElementById('sumSubtotal');
+    const sumTax       = document.getElementById('sumTax');
+    const sumTotal     = document.getElementById('sumTotal');
+    const relocRow     = document.getElementById('sumRelocationRow');
+    const relocLabel   = document.getElementById('sumRelocation');
+    const oneWayRow    = document.getElementById('sumOneWayRow');
+    const oneWayLabel  = document.getElementById('sumOneWay');
+
+    function recalc() {
+        if (!dateFrom.value || !dateTo.value) return;
+        const from = new Date(dateFrom.value);
+        const to   = new Date(dateTo.value);
+        const ms   = to - from;
+        if (isNaN(ms) || ms <= 0) return;
+        const days = Math.max(1, Math.round(ms / 86400000));
+
+        let extras = 0;
+        const needsRelocation = pickup && pickup.value && vehicleLoc && pickup.value !== vehicleLoc;
+        const isOneWay        = pickup && ret && pickup.value && ret.value && pickup.value !== ret.value;
+
+        if (needsRelocation) {
+            extras += parseFloat(relocationFee);
+            relocRow.style.setProperty('display', 'flex', 'important');
+            relocLabel.textContent = '+' + fmt.format(relocationFee);
+        } else {
+            relocRow.style.setProperty('display', 'none', 'important');
+        }
+        if (isOneWay) {
+            extras += parseFloat(oneWayFee);
+            oneWayRow.style.setProperty('display', 'flex', 'important');
+            oneWayLabel.textContent = '+' + fmt.format(oneWayFee);
+        } else {
+            oneWayRow.style.setProperty('display', 'none', 'important');
+        }
+
+        const rentalCost = dailyRate * days;
+        const subtotal   = rentalCost + extras;
+        const tax        = subtotal * 0.07;
+        const total      = subtotal + tax;
+
+        sumDays.textContent  = days;
+        sumSub.textContent   = fmt.format(subtotal);
+        sumTax.textContent   = fmt.format(tax);
+        sumTotal.textContent = fmt.format(total);
+
+        dateTo.min = dateFrom.value;
+        if (dateTo.value < dateFrom.value) dateTo.value = dateFrom.value;
+    }
+    [dateFrom, dateTo, pickup, ret].forEach(el => {
+        if (el) el.addEventListener('change', recalc);
+    });
+})();
+</script>
+</body>
+</html>

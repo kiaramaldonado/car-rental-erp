@@ -15,15 +15,12 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RequiredArgsConstructor
 public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
     private final ReservationRepository reservationRepository;
-
-    private static final AtomicLong invoiceCounter = new AtomicLong(5000);
 
     @Override
     public Invoice createFromReservation(Long reservationId) {
@@ -177,8 +174,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceRepository.countByStatus(status);
     }
 
+    /**
+     * Sequential per-month number from the DB. Format: INV-YYYYMM-NNNN.
+     */
     private String generateInvoiceNumber() {
         String date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
-        return "INV-" + date + "-" + String.format("%04d", invoiceCounter.getAndIncrement());
+        String prefix = "INV-" + date + "-";
+        long next = invoiceRepository.countByInvoiceNumberStartingWith(prefix) + 1;
+        return prefix + String.format("%04d", next);
     }
 }

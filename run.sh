@@ -6,11 +6,13 @@
 #                       and the real macOS cursor
 #
 # Usage:
-#   ./run.sh            start everything
-#   ./run.sh stop       stop MySQL
-#   ./run.sh logs       MySQL logs
-#   ./run.sh db-only    only MySQL, useful when running the app from an IDE
-#   ./run.sh build      build the app jar without running
+#   ./run.sh                   start desktop app (back-office)
+#   ./run.sh web               start the web server (front-office + back-office)
+#   ./run.sh package-installer build a native installer (.dmg / .deb / app-image)
+#   ./run.sh stop              stop MySQL
+#   ./run.sh logs              MySQL logs
+#   ./run.sh db-only           only MySQL, useful when running the app from an IDE
+#   ./run.sh build             build the app jar without running
 # =============================================================================
 set -euo pipefail
 
@@ -50,6 +52,97 @@ case "$CMD" in
     info "Building the application jar…"
     mvn -pl presentation -am clean package -DskipTests -q
     success "Built: $JAR_PATH"
+    exit 0
+    ;;
+  package-installer)
+    info "Building installer for current platform with jpackage…"
+
+    if ! command -v jpackage &>/dev/null; then
+      error "jpackage not found (ships with JDK 14+). java -version → $(java -version 2>&1 | head -1)"
+      exit 1
+    fi
+
+    mvn -pl presentation -am clean package -DskipTests -q
+    success "JAR built."
+
+    OS_NAME="$(uname -s)"
+    case "$OS_NAME" in
+      Darwin)  PKG_TYPE="dmg" ;;
+      Linux)   PKG_TYPE="deb" ;;
+      *)       PKG_TYPE="app-image" ;;
+    esac
+    info "Target installer: $PKG_TYPE"
+
+    OUT_DIR="dist/installer"
+    rm -rf "$OUT_DIR"
+    mkdir -p "$OUT_DIR"
+
+    jpackage \
+      --type "$PKG_TYPE" \
+      --name "CarFleet ERP" \
+      --app-version "1.0.0" \
+      --vendor "CarFleet ERP S.L." \
+      --description "Sistema de Gestion de Alquileres de Vehiculos" \
+      --copyright "(c) 2026 CarFleet ERP" \
+      --input  "presentation/target" \
+      --main-jar "presentation-1.0.0.jar" \
+      --main-class "com.carrental.presentation.Launcher" \
+      --dest "$OUT_DIR" \
+      --java-options "-Dprism.lcdtext=true" \
+      --java-options "-Duser.language=es" \
+      --java-options "-Duser.country=ES" \
+      --java-options "-Dfile.encoding=UTF-8"
+
+    success "Installer generated in $OUT_DIR/"
+    ls -lh "$OUT_DIR/"
+    exit 0
+    ;;
+  web)
+    info "Starting MySQL + MailHog…"
+    docker compose -f "$COMPOSE_FILE" up -d db mail
+    info "Waiting for MySQL…"
+    for i in {1..40}; do
+      if docker compose -f "$COMPOSE_FILE" exec -T db \
+            mysqladmin ping -u carfleet -pcarfleet_pass_2024 -h localhost --silent &>/dev/null; then
+        success "MySQL is ready (localhost:3307)."; break
+      fi
+      printf "."; sleep 1
+      [[ $i -eq 40 ]] && { echo ""; error "MySQL did not become healthy in time."; exit 1; }
+    done
+    info "Building web server…"
+    mvn -pl server -am clean package -DskipTests -q
+
+    # Detect LAN IP so the user can connect from mobile (same Wi-Fi)
+    LAN_IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')"
+
+    echo ""
+    echo -e "${BOLD}${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    echo -e "${BOLD}  CarFleet web server is running${RESET}"
+    echo -e "${BOLD}${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    echo ""
+    echo -e "  ${BOLD}Desde este Mac:${RESET}"
+    echo -e "    http://localhost:8080/"
+    echo ""
+    if [ -n "$LAN_IP" ]; then
+      echo -e "  ${BOLD}Desde tu móvil/tablet (misma Wi-Fi):${RESET}"
+      echo -e "    ${BOLD}${BLUE}http://${LAN_IP}:8080/${RESET}"
+      echo ""
+      echo -e "    Front-office público : http://${LAN_IP}:8080/public/"
+      echo -e "    Login empleados      : http://${LAN_IP}:8080/login"
+      echo -e "    Bandeja de email     : http://localhost:8025  (MailHog)"
+      echo ""
+      echo -e "    Si la primera vez no carga: macOS puede pedir permiso de"
+      echo -e "    Firewall — pulsa ${BOLD}Permitir${RESET}."
+    else
+      warn "No pude detectar la IP de la Wi-Fi automáticamente."
+      echo -e "  Ejecuta ${BOLD}ifconfig | grep 'inet '${RESET} para verla."
+    fi
+    echo ""
+    echo -e "  Ctrl-C para parar el servidor."
+    echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    echo ""
+
+    java -jar server/target/server-1.0.0.jar
     exit 0
     ;;
   start|"")  ;; # fall through

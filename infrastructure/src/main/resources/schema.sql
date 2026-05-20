@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     status          VARCHAR(20)    NOT NULL DEFAULT 'AVAILABLE',
     mileage         INT            NOT NULL DEFAULT 0,
     image_url       VARCHAR(500),
+    current_location VARCHAR(100),                      -- where the vehicle physically is
     notes           TEXT,
     created_at      DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -158,16 +159,16 @@ VALUES
  'https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=400'),
 ('Volkswagen','Golf',    2024, '3456 KFP', 'Azul',    'COMPACT',     'GASOLINE', 'AUTOMATIC', 5, 50.00, 'AVAILABLE',  8900,
  'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400'),
-('Hyundai', 'Tucson',    2023, '7890 LRD', 'Negro',   'SUV',         'DIESEL',   'AUTOMATIC', 5, 70.00, 'AVAILABLE', 12700,
- 'https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=400'),
+('Hyundai', 'Tucson',    2023, '7890 LRD', 'Azul',    'SUV',         'DIESEL',   'AUTOMATIC', 5, 70.00, 'AVAILABLE', 12700,
+ '/img/vehicles/tucson.jpg'),
 ('BMW',     'Serie 3',   2024, '2345 MGT', 'Negro',   'LUXURY',      'GASOLINE', 'AUTOMATIC', 5,140.00, 'AVAILABLE',  4100,
  'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400'),
 ('Tesla',   'Model 3',   2024, '6789 NSV', 'Blanco',  'ELECTRIC',    'ELECTRIC', 'AUTOMATIC', 5, 95.00, 'AVAILABLE',  3100,
  'https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=400'),
 ('Ford',    'Mustang',   2022, '1357 PHX', 'Rojo',    'CONVERTIBLE', 'GASOLINE', 'AUTOMATIC', 4,120.00, 'AVAILABLE', 22100,
  'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?w=400'),
-('Citroen', 'Berlingo',  2022, '2468 RZP', 'Blanco',  'VAN',         'DIESEL',   'MANUAL',    7, 65.00, 'AVAILABLE', 41000,
- 'https://images.unsplash.com/photo-1553423300-0890530d3645?w=400');
+('Citroen', 'Berlingo',  2022, '2468 RZP', 'Gris',    'VAN',         'DIESEL',   'MANUAL',    7, 65.00, 'AVAILABLE', 41000,
+ '/img/vehicles/berlingo.jpg');
 
 INSERT IGNORE INTO customers (first_name, last_name, email, phone, address, city, country, driver_license, license_expiry, date_of_birth, loyalty_points)
 VALUES

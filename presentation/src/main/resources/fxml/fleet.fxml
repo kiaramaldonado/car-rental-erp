@@ -54,6 +54,7 @@
             <TableColumn fx:id="colStatus"    text="Estado"         prefWidth="120"/>
             <TableColumn fx:id="colRate"      text="Tarifa/día"     prefWidth="100"/>
             <TableColumn fx:id="colMileage"   text="Kilómetros"     prefWidth="110"/>
+            <TableColumn fx:id="colLocation"  text="Ubicación"      prefWidth="200"/>
         </columns>
     </TableView>
 </VBox>

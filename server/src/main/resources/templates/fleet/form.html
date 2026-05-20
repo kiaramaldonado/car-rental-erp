@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title th:text="${vehicle.id == null ? 'Nuevo vehículo' : 'Editar vehículo'} + ' · CarFleet ERP'">CarFleet</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <a th:href="@{/fleet}" class="btn btn-link text-muted me-2">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h2 class="mb-0" th:text="${vehicle.id == null ? 'Nuevo Vehículo' : 'Editar Vehículo'}">—</h2>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form th:action="@{/fleet/save}" th:object="${vehicle}" method="post"
+                  class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Marca</label>
+                        <input type="text" th:field="*{make}" class="form-control" required
+                               minlength="2" maxlength="50">
+                        <div class="invalid-feedback">La marca es obligatoria.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Modelo</label>
+                        <input type="text" th:field="*{model}" class="form-control" required
+                               minlength="1" maxlength="50">
+                        <div class="invalid-feedback">El modelo es obligatorio.</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Año</label>
+                        <input type="number" th:field="*{year}" class="form-control" required
+                               min="1980" max="2030">
+                        <div class="invalid-feedback">Año entre 1980 y 2030.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Matrícula</label>
+                        <input type="text" th:field="*{licensePlate}" class="form-control" required
+                               minlength="4" maxlength="20" style="text-transform: uppercase;">
+                        <div class="invalid-feedback">La matrícula es obligatoria.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Color</label>
+                        <input type="text" th:field="*{color}" class="form-control" maxlength="30">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Categoría</label>
+                        <select th:field="*{category}" class="form-select" required>
+                            <option value="">Selecciona…</option>
+                            <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.displayName}"></option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona una categoría.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Combustible</label>
+                        <select th:field="*{fuelType}" class="form-select" required>
+                            <option value="">Selecciona…</option>
+                            <option th:each="f : ${fuelTypes}" th:value="${f.name()}" th:text="${f.displayName}"></option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona un tipo de combustible.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Transmisión</label>
+                        <select th:field="*{transmission}" class="form-select" required>
+                            <option value="">Selecciona…</option>
+                            <option th:each="t : ${transmissions}" th:value="${t.name()}" th:text="${t.displayName}"></option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona la transmisión.</div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Plazas</label>
+                        <input type="number" th:field="*{seats}" class="form-control" required
+                               min="1" max="50">
+                        <div class="invalid-feedback">Entre 1 y 50 plazas.</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Tarifa/día (€)</label>
+                        <input type="number" step="0.01" th:field="*{dailyRate}" class="form-control" required
+                               min="0" max="9999">
+                        <div class="invalid-feedback">Tarifa entre 0 y 9999 €.</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Kilómetros</label>
+                        <input type="number" th:field="*{mileage}" class="form-control"
+                               min="0" max="9999999">
+                        <div class="invalid-feedback">Kilometraje no válido.</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Estado</label>
+                        <select th:field="*{status}" class="form-select" required>
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.displayName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">URL Imagen</label>
+                        <input type="url" th:field="*{imageUrl}" class="form-control"
+                               placeholder="https://… o /img/vehicles/…">
+                        <div class="invalid-feedback">Debe ser una URL válida.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Notas</label>
+                        <textarea th:field="*{notes}" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a th:href="@{/fleet}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-save me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+(function () {
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) firstInvalid.scrollIntoView({behavior: 'smooth', block: 'center'});
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>
+</body>
+</html>

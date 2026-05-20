@@ -57,4 +57,6 @@ public interface JpaInvoiceRepository extends JpaRepository<Invoice, Long>, Invo
                                              @Param("end") LocalDate end);
 
     long countByStatus(InvoiceStatus status);
+
+    long countByInvoiceNumberStartingWith(String prefix);
 }

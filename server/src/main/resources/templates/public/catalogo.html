@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Catálogo · CarFleet</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/public/}">
+            <i class="fa-solid fa-car-side me-2"></i>CarFleet
+        </a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/public/}">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/public/catalogo}">Catálogo</a></li>
+            </ul>
+            <a th:href="@{/login}" class="btn btn-outline-light">
+                <i class="fa-solid fa-right-to-bracket me-1"></i> Acceso empleados
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">Catálogo de vehículos</h2>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" th:action="@{/public/catalogo}" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Recogida</label>
+                    <input type="date" name="from" th:value="${from}" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Devolución</label>
+                    <input type="date" name="to" th:value="${to}" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Categoría</label>
+                    <select name="category" class="form-select">
+                        <option value="">Todas</option>
+                        <option th:each="c : ${categories}"
+                                th:value="${c.name()}"
+                                th:text="${c.displayName}"
+                                th:selected="${c == category}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i>Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-muted">
+        <span th:text="${#lists.size(vehicles)}">0</span> vehículo(s) disponible(s)
+    </p>
+
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4" th:each="v : ${vehicles}">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="ratio ratio-16x9 bg-light">
+                    <img th:if="${v.imageUrl != null and !#strings.isEmpty(v.imageUrl)}"
+                         th:src="${v.imageUrl}" class="card-img-top" style="object-fit: cover;" alt="">
+                    <div th:if="${v.imageUrl == null or #strings.isEmpty(v.imageUrl)}"
+                         class="d-flex align-items-center justify-content-center text-secondary">
+                        <i class="fa-solid fa-car" style="font-size: 4rem;"></i>
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-light text-dark border align-self-start" th:text="${v.category.displayName}">—</span>
+                    <h5 class="card-title fw-bold mt-2 mb-1" th:text="${v.fullName}">—</h5>
+                    <small class="text-muted mb-3">
+                        <i class="fa-solid fa-gas-pump me-1"></i><span th:text="${v.fuelType.displayName}">—</span>
+                        &nbsp;·&nbsp;
+                        <i class="fa-solid fa-gears me-1"></i><span th:text="${v.transmission.displayName}">—</span>
+                        &nbsp;·&nbsp;
+                        <i class="fa-solid fa-user-group me-1"></i><span th:text="${v.seats}">—</span>
+                    </small>
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="h5 fw-bold text-primary mb-0"
+                                  th:text="${#numbers.formatCurrency(v.dailyRate)}">—</span>
+                            <small class="text-muted">/día</small>
+                        </div>
+                        <a th:href="@{'/public/reservar/' + ${v.id}(from=${from}, to=${to})}"
+                           class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-calendar-check me-1"></i>Reservar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(vehicles)}">
+            <div class="alert alert-light text-center text-muted py-5 border">
+                No hay vehículos disponibles para los criterios seleccionados.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

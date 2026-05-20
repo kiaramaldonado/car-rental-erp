@@ -177,6 +177,13 @@ public class MaintenanceController implements Initializable {
         TextField txtDescription = new TextField(isNew ? "" : record.getDescription());
         TextField txtCost        = new TextField(isNew ? "" : record.getCost().toPlainString());
         TextField txtMileage     = new TextField(isNew ? "" : String.valueOf(record.getMileageAtService()));
+        // Auto-fill mileage with the selected vehicle's current km (editable).
+        // Only fills when adding a new record, or when the user changes vehicle.
+        cmbVehicle.valueProperty().addListener((obs, oldV, newV) -> {
+            if (newV != null && (isNew || (oldV != null && !oldV.getId().equals(newV.getId())))) {
+                txtMileage.setText(String.valueOf(newV.getMileage()));
+            }
+        });
         TextField txtNextMileage = new TextField(isNew || record.getNextServiceMileage() == null ? "" : String.valueOf(record.getNextServiceMileage()));
         DatePicker dpNextDate    = new DatePicker(isNew || record.getNextServiceDate() == null ? LocalDate.now().plusMonths(6) : record.getNextServiceDate());
         TextField txtTechnician  = new TextField(isNew || record.getTechnicianName() == null ? "" : record.getTechnicianName());
@@ -207,6 +214,24 @@ public class MaintenanceController implements Initializable {
 
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().setPrefWidth(480);
+
+        com.carrental.presentation.util.SaveButtonGuard.install(dialog, saveBtn, () -> {
+            java.util.List<String> errs = new java.util.ArrayList<>();
+            if (cmbVehicle.getValue() == null) errs.add("Selecciona un vehículo.");
+            if (cmbType.getValue() == null)    errs.add("Selecciona un tipo de mantenimiento.");
+            if (dpDate.getValue() == null)     errs.add("Falta la fecha del servicio.");
+            if (txtDescription.getText().trim().isEmpty())
+                errs.add("La descripción es obligatoria.");
+            try {
+                BigDecimal c = new BigDecimal(txtCost.getText().trim().replace(",", "."));
+                if (c.signum() < 0) errs.add("El coste no puede ser negativo.");
+            } catch (Exception e) { errs.add("El coste debe ser un número (ej. 95.00)."); }
+            try {
+                int km = Integer.parseInt(txtMileage.getText().trim());
+                if (km < 0) errs.add("Los kilómetros no pueden ser negativos.");
+            } catch (Exception e) { errs.add("Los kilómetros deben ser un número."); }
+            return errs;
+        });
 
         dialog.setResultConverter(btn -> {
             if (btn == saveBtn) {

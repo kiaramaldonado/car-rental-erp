@@ -27,7 +27,7 @@ public class Invoice {
     @Column(name = "invoice_number", nullable = false, unique = true, length = 20)
     private String invoiceNumber;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "reservation_id", nullable = false)
     private Reservation reservation;
 

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Reservas · CarFleet ERP</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="mb-0"><i class="fa-solid fa-calendar-days me-2 text-primary"></i>Reservas</h2>
+    </div>
+
+    <form method="get" th:action="@{/reservations}" class="row g-2 mb-4">
+        <div class="col-8 col-md-3">
+            <select name="status" class="form-select">
+                <option value="">Todos los estados</option>
+                <option th:each="s : ${statuses}"
+                        th:value="${s.name()}"
+                        th:text="${s.displayName}"
+                        th:selected="${s == statusFilter}"></option>
+            </select>
+        </div>
+        <div class="col-4 col-md-2">
+            <button class="btn btn-outline-primary w-100" type="submit">
+                <i class="fa-solid fa-filter me-1"></i> Filtrar
+            </button>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Reserva #</th>
+                    <th>Cliente</th>
+                    <th>Vehículo</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Días</th>
+                    <th>Estado</th>
+                    <th class="text-end">Importe</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reservations}">
+                    <td><strong th:text="${r.reservationNumber}">—</strong></td>
+                    <td th:text="${r.customer != null ? r.customer.fullName : ''}">—</td>
+                    <td th:text="${r.vehicle != null ? r.vehicle.fullName : ''}">—</td>
+                    <td th:text="${#temporals.format(r.startDate, 'dd/MM/yyyy')}">—</td>
+                    <td th:text="${#temporals.format(r.endDate, 'dd/MM/yyyy')}">—</td>
+                    <td th:text="${r.totalDays}">—</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.status.name() == 'PENDING'} ? 'bg-warning text-dark' : (
+                                              ${r.status.name() == 'CONFIRMED'} ? 'bg-info text-dark' : (
+                                              ${r.status.name() == 'ACTIVE'} ? 'bg-success' : (
+                                              ${r.status.name() == 'CANCELLED'} ? 'bg-danger' : 'bg-secondary')))"
+                              th:text="${r.status.displayName}">—</span>
+                    </td>
+                    <td class="text-end fw-bold"
+                        th:text="${#numbers.formatCurrency(r.totalAmount)}">—</td>
+                    <td class="text-end">
+                        <div class="btn-group" sec:authorize="hasAnyRole('ADMIN','MANAGER','AGENT')">
+                            <form th:if="${r.status.name() == 'PENDING'}"
+                                  th:action="@{'/reservations/' + ${r.id} + '/confirm'}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Confirmar">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                            </form>
+                            <form th:if="${r.status.name() != 'COMPLETED' and r.status.name() != 'CANCELLED'}"
+                                  th:action="@{'/reservations/' + ${r.id} + '/cancel'}" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Cancelar esta reserva?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancelar">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reservations)}">
+                    <td colspan="9" class="text-center text-muted py-4">No se encontraron reservas.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

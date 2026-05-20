@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Mantenimiento · CarFleet ERP</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="fa-solid fa-screwdriver-wrench me-2 text-primary"></i>Mantenimiento</h2>
+
+    <form method="get" th:action="@{/maintenance}" class="row g-2 mb-4">
+        <div class="col-9 col-md-5">
+            <select name="vehicleId" class="form-select">
+                <option value="">Todos los vehículos</option>
+                <option th:each="v : ${vehicles}"
+                        th:value="${v.id}"
+                        th:text="${v.licensePlate + ' — ' + v.fullName}"
+                        th:selected="${v.id == vehicleFilter}"></option>
+            </select>
+        </div>
+        <div class="col-3 col-md-2">
+            <button class="btn btn-outline-primary w-100" type="submit">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Vehículo</th>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th class="text-end">Coste</th>
+                    <th>Kilómetros</th>
+                    <th>Técnico</th>
+                    <th>Estado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${records}">
+                    <td th:text="${r.vehicle?.licensePlate + ' ' + r.vehicle?.model}">—</td>
+                    <td th:text="${#temporals.format(r.serviceDate, 'dd/MM/yyyy')}">—</td>
+                    <td th:text="${r.maintenanceType.displayName}">—</td>
+                    <td th:text="${r.description}">—</td>
+                    <td class="text-end fw-bold" th:text="${#numbers.formatCurrency(r.cost)}">—</td>
+                    <td th:text="${#numbers.formatInteger(r.mileageAtService, 1, 'POINT') + ' km'}">—</td>
+                    <td th:text="${r.technicianName} ?: '—'">—</td>
+                    <td>
+                        <span th:if="${r.completed}" class="badge bg-success">
+                            <i class="fa-solid fa-check"></i> Realizado
+                        </span>
+                        <span th:unless="${r.completed}" class="badge bg-warning text-dark">
+                            <i class="fa-regular fa-circle"></i> Pendiente
+                        </span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(records)}">
+                    <td colspan="8" class="text-center text-muted py-4">No hay registros de mantenimiento.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

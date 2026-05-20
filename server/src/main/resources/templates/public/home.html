@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>CarFleet · Alquiler de coches en Canarias</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- Public navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/public/}">
+            <i class="fa-solid fa-car-side me-2"></i>CarFleet
+        </a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/public/}">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/public/catalogo}">Catálogo</a></li>
+            </ul>
+            <a th:href="@{/login}" class="btn btn-outline-light">
+                <i class="fa-solid fa-right-to-bracket me-1"></i> Acceso empleados
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero-section text-white text-center py-5">
+    <div class="container py-5">
+        <h1 class="display-3 fw-bold mb-3">Alquila tu coche en Canarias</h1>
+        <p class="lead mb-4">Más de 50 vehículos · Recogida en aeropuerto · Sin comisiones ocultas</p>
+        <a th:href="@{/public/catalogo}" class="btn btn-light btn-lg fw-bold">
+            <i class="fa-solid fa-magnifying-glass me-2"></i>Ver disponibilidad
+        </a>
+    </div>
+</header>
+
+<!-- Features -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <i class="fa-solid fa-shield-halved text-primary mb-3" style="font-size: 2.5rem;"></i>
+                <h5 class="fw-bold">Seguro a todo riesgo</h5>
+                <p class="text-muted small">Incluido en cualquier alquiler. Sin franquicia opcional disponible.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fa-solid fa-plane-arrival text-primary mb-3" style="font-size: 2.5rem;"></i>
+                <h5 class="fw-bold">Recogida en aeropuerto</h5>
+                <p class="text-muted small">Las Palmas, Tenerife Sur/Norte, Lanzarote y Fuerteventura.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fa-solid fa-headset text-primary mb-3" style="font-size: 2.5rem;"></i>
+                <h5 class="fw-bold">Atención 24/7</h5>
+                <p class="text-muted small">Asistencia en carretera siempre disponible.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured fleet -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Nuestra flota</h2>
+                <p class="text-muted mb-0">Una selección de los coches más solicitados</p>
+            </div>
+            <a th:href="@{/public/catalogo}" class="btn btn-outline-primary d-none d-md-inline">
+                Ver todos <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4" th:each="v : ${featured}">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="ratio ratio-16x9 bg-light">
+                        <img th:if="${v.imageUrl != null and !#strings.isEmpty(v.imageUrl)}"
+                             th:src="${v.imageUrl}" class="card-img-top" style="object-fit: cover;" alt="">
+                        <div th:if="${v.imageUrl == null or #strings.isEmpty(v.imageUrl)}"
+                             class="d-flex align-items-center justify-content-center text-secondary">
+                            <i class="fa-solid fa-car" style="font-size: 4rem;"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark border" th:text="${v.category.displayName}">—</span>
+                        <h5 class="card-title fw-bold mt-2 mb-1" th:text="${v.fullName}">—</h5>
+                        <small class="text-muted">
+                            <i class="fa-solid fa-gas-pump me-1"></i><span th:text="${v.fuelType.displayName}">—</span>
+                            &nbsp;·&nbsp;
+                            <i class="fa-solid fa-gears me-1"></i><span th:text="${v.transmission.displayName}">—</span>
+                            &nbsp;·&nbsp;
+                            <i class="fa-solid fa-user-group me-1"></i><span th:text="${v.seats}">—</span>
+                        </small>
+                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="h4 fw-bold text-primary"
+                                      th:text="${#numbers.formatCurrency(v.dailyRate)}">—</span>
+                                <small class="text-muted">/día</small>
+                            </div>
+                            <a th:href="@{'/public/reservar/' + ${v.id}}" class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-calendar-check me-1"></i>Reservar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
