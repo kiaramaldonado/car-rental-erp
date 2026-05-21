@@ -10,6 +10,7 @@ public interface CustomerService {
     Customer updateCustomer(Customer customer);
     Optional<Customer> findById(Long id);
     Optional<Customer> findByEmail(String email);
+    Optional<Customer> findByDriverLicense(String driverLicense);
     List<Customer> findAll();
     List<Customer> searchByKeyword(String keyword);
     void deleteCustomer(Long id);

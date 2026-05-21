@@ -45,6 +45,11 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    public Optional<Customer> findByDriverLicense(String driverLicense) {
+        return customerRepository.findByDriverLicense(driverLicense);
+    }
+
+    @Override
     public List<Customer> findAll() {
         return customerRepository.findAll();
     }

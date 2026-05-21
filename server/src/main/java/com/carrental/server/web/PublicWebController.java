@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Front-office público: catálogo + flujo de reserva end-to-end.
@@ -198,23 +199,72 @@ public class PublicWebController {
         Vehicle vehicle = vehicleService.findById(vehicleId)
                 .orElseThrow(() -> new IllegalArgumentException("Vehículo no encontrado"));
 
+        // ── Identify or create the customer ──────────────────────────────────────
+        // Identity strategy:
+        //   1. driver license is the strong, legally-unique identifier (DNI/carnet)
+        //   2. email is the contact channel (may change over time)
+        // We look up by license FIRST. If we find someone, that's the same person:
+        //   their other fields get updated (e.g. new email, new phone) and we
+        //   reuse the record so loyalty points accumulate and history stays unified.
+        String licenseUC = driverLicense.trim().toUpperCase();
+        String newEmail  = email.trim();
         final LocalDate dobFinal = dob;
         final LocalDate licExpFinal = licExp;
-        Customer customer = customerService.findByEmail(email.trim())
-                .orElseGet(() -> customerService.createCustomer(
-                        Customer.builder()
-                                .firstName(firstName.trim())
-                                .lastName(lastName.trim())
-                                .email(email.trim())
-                                .phone(phone.trim())
-                                .address(address)
-                                .city(city)
-                                .country("España")
-                                .driverLicense(driverLicense.trim().toUpperCase())
-                                .licenseExpiry(licExpFinal)
-                                .dateOfBirth(dobFinal)
-                                .loyaltyPoints(0)
-                                .build()));
+
+        Customer customer;
+        Optional<Customer> byLicense = customerService.findByDriverLicense(licenseUC);
+
+        if (byLicense.isPresent()) {
+            // ─── Returning customer ─────────────────────────────────────────────
+            Customer existing = byLicense.get();
+
+            // If they're changing their email, make sure the new one isn't
+            // already in use by ANOTHER customer
+            if (!newEmail.equalsIgnoreCase(existing.getEmail())) {
+                Optional<Customer> emailOwner = customerService.findByEmail(newEmail);
+                if (emailOwner.isPresent() && !emailOwner.get().getId().equals(existing.getId())) {
+                    redirect.addFlashAttribute("errors", java.util.List.of(
+                            "Este email ya está vinculado a otro cliente registrado. " +
+                            "Si has hecho reservas anteriormente, usa el email con el que te registraste."));
+                    return backUrl;
+                }
+            }
+
+            // Refresh the data — the client probably moved, changed phone, or
+            // renewed their driving licence. Their first/last name is rarely
+            // updated to avoid overriding a corrected canonical name.
+            existing.setEmail(newEmail);
+            existing.setPhone(phone.trim());
+            if (address != null && !address.isBlank()) existing.setAddress(address);
+            if (city    != null && !city.isBlank())    existing.setCity(city);
+            existing.setLicenseExpiry(licExpFinal);
+            customer = customerService.updateCustomer(existing);
+        } else {
+            // ─── New person (no DNI match) ──────────────────────────────────────
+            // Reject if the email is already taken by someone with a different
+            // DNI: that almost always means they typed the wrong DNI / are
+            // trying to re-register the same person.
+            if (customerService.findByEmail(newEmail).isPresent()) {
+                redirect.addFlashAttribute("errors", java.util.List.of(
+                        "Este email ya tiene una cuenta de cliente asociada a otro DNI/carnet. " +
+                        "Revisa que has introducido correctamente tu DNI."));
+                return backUrl;
+            }
+            customer = customerService.createCustomer(
+                    Customer.builder()
+                            .firstName(firstName.trim())
+                            .lastName(lastName.trim())
+                            .email(newEmail)
+                            .phone(phone.trim())
+                            .address(address)
+                            .city(city)
+                            .country("España")
+                            .driverLicense(licenseUC)
+                            .licenseExpiry(licExpFinal)
+                            .dateOfBirth(dobFinal)
+                            .loyaltyPoints(0)
+                            .build());
+        }
 
         Reservation reservation;
         try {
