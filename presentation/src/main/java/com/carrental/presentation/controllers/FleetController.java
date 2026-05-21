@@ -26,6 +26,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import com.carrental.core.domain.Locations;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.springframework.stereotype.Component;
 
@@ -276,17 +277,22 @@ public class FleetController implements Initializable {
                 FXCollections.observableArrayList(TransmissionType.values()));
         ComboBox<VehicleStatus> cmbStatus = new ComboBox<>(
                 FXCollections.observableArrayList(VehicleStatus.values()));
+        // Location select: use canonical list from core.domain.Locations and allow custom entries
+        ComboBox<String> cmbLocation = new ComboBox<>(FXCollections.observableArrayList(Locations.AVAILABLE));
+        cmbLocation.setEditable(true);
 
         if (vehicle != null) {
             cmbCategory.setValue(vehicle.getCategory());
             cmbFuel.setValue(vehicle.getFuelType());
             cmbTransmission.setValue(vehicle.getTransmission());
             cmbStatus.setValue(vehicle.getStatus());
+            cmbLocation.setValue(vehicle.getCurrentLocation());
         } else {
             cmbCategory.getSelectionModel().selectFirst();
             cmbFuel.getSelectionModel().selectFirst();
             cmbTransmission.getSelectionModel().selectFirst();
             cmbStatus.setValue(VehicleStatus.AVAILABLE);
+            if (!cmbLocation.getItems().isEmpty()) cmbLocation.getSelectionModel().selectFirst();
         }
 
         int row = 0;
@@ -302,6 +308,7 @@ public class FleetController implements Initializable {
         grid.add(new Label("Tarifa/día (€):"),0, row); grid.add(txtRate,         1, row++);
         grid.add(new Label("Kilómetros:"),    0, row); grid.add(txtMileage,      1, row++);
         grid.add(new Label("Estado:"),        0, row); grid.add(cmbStatus,       1, row++);
+        grid.add(new Label("Ubicación:"),     0, row); grid.add(cmbLocation,     1, row++);
         grid.add(new Label("URL Imagen:"),    0, row); grid.add(txtImageUrl,     1, row++);
         grid.add(new Label("Notas:"),         0, row); grid.add(txtNotes,        1, row);
 
@@ -337,6 +344,7 @@ public class FleetController implements Initializable {
             if (cmbFuel.getValue() == null)         errs.add("Selecciona un combustible.");
             if (cmbTransmission.getValue() == null) errs.add("Selecciona la transmisión.");
             if (cmbStatus.getValue() == null)       errs.add("Selecciona el estado.");
+            // Ubicación es opcional
 
             if (!errs.isEmpty()) {
                 ev.consume();   // block dialog closing
@@ -361,6 +369,9 @@ public class FleetController implements Initializable {
                 try { v.setMileage(Integer.parseInt(txtMileage.getText().trim())); } catch (NumberFormatException e) { v.setMileage(0); }
                 v.setStatus(cmbStatus.getValue());
                 v.setImageUrl(txtImageUrl.getText().trim().isEmpty() ? null : txtImageUrl.getText().trim());
+                // Ubicación: usar el texto del editor (permite valores personalizados)
+                String loc = cmbLocation.getEditor().getText().trim();
+                v.setCurrentLocation(loc.isEmpty() ? null : loc);
                 v.setNotes(txtNotes.getText().trim());
                 return v;
             }
