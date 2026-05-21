@@ -20,6 +20,9 @@
         <Button fx:id="btnGenerate" text="Generar Factura" onAction="#onGenerateInvoice" styleClass="button-primary">
             <graphic><FontIcon iconLiteral="fas-plus" iconSize="12" iconColor="white"/></graphic>
         </Button>
+        <Button text="Ver / Imprimir" onAction="#onViewInvoice" styleClass="button-secondary">
+            <graphic><FontIcon iconLiteral="fas-file-pdf" iconSize="12"/></graphic>
+        </Button>
         <Button fx:id="btnSend" text="Enviar" onAction="#onSendInvoice" styleClass="button-secondary">
             <graphic><FontIcon iconLiteral="fas-paper-plane" iconSize="12"/></graphic>
         </Button>

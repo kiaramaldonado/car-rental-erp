@@ -276,4 +276,37 @@ public class BillingController implements Initializable {
             } catch (Exception e) { AlertHelper.showError("Error", e.getMessage()); }
         }
     }
+
+    /**
+     * Opens the selected invoice in the system browser as a printable HTML.
+     * From there the user can hit Cmd-P / Ctrl-P and "Save as PDF" — works
+     * cross-platform with no PDF library dependency.
+     */
+    @FXML
+    private void onViewInvoice() {
+        Invoice selected = tblInvoices.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            AlertHelper.showInfo("Sin selección", "Selecciona una factura para ver.");
+            return;
+        }
+        try {
+            // Reload via service to ensure the invoice items + reservation graph
+            // are fully fetched (defensive against any lazy proxy issue).
+            Invoice fresh = invoiceService.findById(selected.getId())
+                    .orElseThrow(() -> new IllegalStateException("Factura no encontrada"));
+            java.io.File html = com.carrental.presentation.util.InvoiceHtmlRenderer.renderToTempFile(fresh);
+
+            // Open in the system browser (works on macOS / Windows / most Linux)
+            if (java.awt.Desktop.isDesktopSupported()) {
+                java.awt.Desktop.getDesktop().browse(html.toURI());
+            }
+            AlertHelper.showInfo("Factura guardada",
+                    "Se ha guardado en tu carpeta de Descargas:\n\n"
+                  + html.getAbsolutePath()
+                  + "\n\nDesde el navegador, pulsa Cmd-P (Mac) o Ctrl-P (Windows/Linux) "
+                  + "para guardarla como PDF.");
+        } catch (Exception e) {
+            AlertHelper.showError("Error al abrir factura", e.getMessage());
+        }
+    }
 }
