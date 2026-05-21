@@ -77,6 +77,23 @@ case "$CMD" in
     rm -rf "$OUT_DIR"
     mkdir -p "$OUT_DIR"
 
+    # Pick the right native icon for this OS
+    case "$OS_NAME" in
+      Darwin)  ICON_FILE="presentation/src/main/resources/icons/carfleet.icns" ;;
+      Linux)   ICON_FILE="presentation/src/main/resources/icons/carfleet.png"  ;;
+      *)       ICON_FILE="presentation/src/main/resources/icons/carfleet.ico"  ;;
+    esac
+    ICON_OPT=""
+    [ -f "$ICON_FILE" ] && ICON_OPT="--icon $ICON_FILE"
+
+    # macOS-specific extras: bundle identifier + a name without spaces for
+    # codesign (jpackage does ad-hoc signing and chokes on paths with spaces
+    # on Apple Silicon).
+    MAC_OPTS=""
+    if [[ "$OS_NAME" == "Darwin" ]]; then
+      MAC_OPTS=(--mac-package-name "CarFleetERP" --mac-package-identifier "com.carrental.erp")
+    fi
+
     jpackage \
       --type "$PKG_TYPE" \
       --name "CarFleet ERP" \
@@ -88,6 +105,8 @@ case "$CMD" in
       --main-jar "presentation-1.0.0.jar" \
       --main-class "com.carrental.presentation.Launcher" \
       --dest "$OUT_DIR" \
+      $ICON_OPT \
+      "${MAC_OPTS[@]}" \
       --java-options "-Dprism.lcdtext=true" \
       --java-options "-Duser.language=es" \
       --java-options "-Duser.country=ES" \
